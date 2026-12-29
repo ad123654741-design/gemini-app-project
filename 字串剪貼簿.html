@@ -49,9 +49,14 @@
             <h2 class="text-xl font-bold text-slate-800 dark:text-white mb-2">請輸入密碼</h2>
             <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">您需要授權才能存取常用字串管理員</p>
             <form onsubmit="authManager.login(event)" class="flex flex-col gap-3">
-                <input type="password" id="login-password" placeholder="輸入密碼..." required class="w-full px-4 py-2 text-center text-lg border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none transition-all dark:bg-slate-700 dark:text-white tracking-widest">
+                <div class="relative">
+                    <input type="password" id="login-password" placeholder="輸入密碼..." required autocomplete="current-password" class="w-full px-10 py-2 text-center text-lg border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none transition-all dark:bg-slate-700 dark:text-white tracking-widest">
+                    <button type="button" id="toggle-pwd-btn" onclick="authManager.togglePasswordVisibility()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded transition-colors" title="顯示密碼">
+                        <i id="toggle-pwd-icon" class="ph ph-eye text-lg"></i>
+                    </button>
+                </div>
                 <p id="login-error" class="text-xs text-red-500 hidden">密碼錯誤，請重試。</p>
-                <button type="submit" class="w-full px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium transition-colors">登入</button>
+                <button type="submit" id="login-submit-btn" class="w-full px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed font-medium transition-colors flex items-center justify-center gap-2">登入</button>
             </form>
         </div>
     </div>
@@ -73,7 +78,7 @@
                 </button>
                 <div class="relative w-full max-w-[200px] sm:max-w-[250px]">
                     <i class="ph ph-magnifying-glass absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-slate-500"></i>
-                    <input type="text" id="search-input" placeholder="搜尋字串..." class="w-full pl-9 pr-3 py-1.5 text-sm border border-slate-200 dark:border-slate-600 rounded-md focus:ring-2 focus:ring-indigo-500 outline-none transition-all bg-slate-50 dark:bg-slate-700 dark:text-white focus:bg-white dark:focus:bg-slate-800">
+                    <input type="text" id="search-input" placeholder="搜尋字串、分類... ( / )" class="w-full pl-9 pr-3 py-1.5 text-sm border border-slate-200 dark:border-slate-600 rounded-md focus:ring-2 focus:ring-indigo-500 outline-none transition-all bg-slate-50 dark:bg-slate-700 dark:text-white focus:bg-white dark:focus:bg-slate-800">
                 </div>
                 <div class="relative inline-block text-left" id="settings-dropdown-container">
                     <button onclick="uiManager.toggleDropdown('settings-dropdown')" class="text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 p-1.5 rounded-md transition-colors shrink-0" title="設定與說明">
@@ -90,6 +95,12 @@
                                 變數說明
                             </button>
                         </div>
+                        <div class="py-1">
+                            <button onclick="authManager.logout(); uiManager.closeDropdown('settings-dropdown')" class="group flex items-center w-full px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30">
+                                <i class="ph ph-sign-out mr-2 text-red-400 group-hover:text-red-600 dark:group-hover:text-red-300"></i>
+                                登出
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <button onclick="uiManager.openModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-md text-sm font-medium flex items-center gap-1.5 transition-colors shadow-sm shrink-0">
@@ -103,7 +114,7 @@
     <!-- 主要內容區 -->
     <main class="flex-grow max-w-[1440px] mx-auto px-4 py-6 w-full flex flex-col md:flex-row gap-6">
         <!-- 左側分類導覽 -->
-        <aside class="w-full md:w-36 shrink-0 flex flex-col">
+        <aside class="w-full md:w-44 shrink-0 flex flex-col">
             <div class="flex-grow">
                 <h2 class="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 px-2 flex justify-between items-center">
                     <span>分類 Categories</span>
@@ -160,15 +171,22 @@
     </main>
 
     <!-- 編輯/新增 字串 -->
-    <div id="snippet-modal" class="fixed inset-0 bg-slate-900/40 dark:bg-slate-900/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity flex items-center justify-center p-4">
+    <div id="snippet-modal" onclick="if(event.target === this) uiManager.requestCloseModal()" class="fixed inset-0 bg-slate-900/40 dark:bg-slate-900/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-800 rounded-xl shadow-xl w-full max-w-md overflow-hidden transform scale-95 transition-transform" id="modal-content">
             <div class="px-5 py-3 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
                 <h3 class="text-base font-bold text-slate-800 dark:text-white" id="modal-title">新增字串</h3>
-                <button onclick="uiManager.closeModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors p-1 rounded-md hover:bg-slate-200 dark:hover:bg-slate-700">
+                <button onclick="uiManager.requestCloseModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors p-1 rounded-md hover:bg-slate-200 dark:hover:bg-slate-700">
                     <i class="ph ph-x text-lg"></i>
                 </button>
             </div>
             <div class="p-5">
+                <div id="draft-banner" class="hidden mb-3 px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700 flex items-center justify-between gap-2 text-xs text-amber-800 dark:text-amber-300">
+                    <span class="flex items-center gap-1.5 min-w-0"><i class="ph-fill ph-note-pencil shrink-0"></i><span class="truncate">偵測到未儲存的草稿</span></span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="uiManager.restoreDraft()" class="px-2 py-0.5 rounded bg-amber-600 text-white hover:bg-amber-700 font-medium transition-colors">還原草稿</button>
+                        <button type="button" onclick="uiManager.discardDraft()" class="px-2 py-0.5 rounded border border-amber-300 dark:border-amber-600 hover:bg-amber-100 dark:hover:bg-amber-800/40 font-medium transition-colors">捨棄</button>
+                    </div>
+                </div>
                 <form id="snippet-form" class="space-y-3">
                     <input type="hidden" id="form-id">
                     <div>
@@ -182,20 +200,68 @@
                         <input type="text" id="form-title" required placeholder="例如：公司統編" class="w-full px-3 py-1.5 text-sm border border-slate-200 dark:border-slate-600 rounded-md focus:ring-2 focus:ring-indigo-500 outline-none transition-all dark:bg-slate-700 dark:text-white">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1 flex justify-between">
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1 flex flex-wrap justify-between gap-1">
                             <span>內容 (Content)</span>
-                            <span class="text-[10px] font-normal text-slate-400">支援變數: {{date}}, {{clipboard}}</span>
+                            <span class="text-[10px] font-normal text-slate-400">支援變數: {{date}}, {{time}}, {{datetime}}, {{clipboard}}, {{自訂名稱}}</span>
                         </label>
-                        <textarea id="form-content" required rows="4" placeholder="請輸入要複製的文字內容..." class="w-full px-3 py-1.5 text-sm border border-slate-200 dark:border-slate-600 rounded-md focus:ring-2 focus:ring-indigo-500 outline-none transition-all resize-none dark:bg-slate-700 dark:text-white"></textarea>
+                        <textarea id="form-content" required rows="5" placeholder="請輸入要複製的文字內容..." class="w-full px-3 py-1.5 text-sm border border-slate-200 dark:border-slate-600 rounded-md focus:ring-2 focus:ring-indigo-500 outline-none transition-all resize-y dark:bg-slate-700 dark:text-white"></textarea>
                     </div>
                     <div class="pt-3 flex gap-2">
-                        <button type="button" onclick="uiManager.closeModal()" class="flex-1 px-3 py-1.5 text-sm border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 rounded-md hover:bg-slate-50 dark:hover:bg-slate-700 font-medium">取消</button>
+                        <button type="button" onclick="uiManager.requestCloseModal()" class="flex-1 px-3 py-1.5 text-sm border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 rounded-md hover:bg-slate-50 dark:hover:bg-slate-700 font-medium">取消</button>
                         <button type="submit" class="flex-1 px-3 py-1.5 text-sm bg-indigo-600 text-white rounded-md hover:bg-indigo-700 font-medium flex justify-center items-center gap-1.5">
                             <i class="ph ph-floppy-disk"></i> 儲存
                         </button>
                     </div>
                 </form>
             </div>
+        </div>
+    </div>
+
+    <!-- 完整內容預覽彈窗 -->
+    <div id="preview-modal" onclick="if(event.target === this) previewManager.close()" class="fixed inset-0 bg-slate-900/40 dark:bg-slate-900/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden transform scale-95 transition-transform" id="preview-content-box">
+            <div class="px-5 py-3 border-b border-slate-100 dark:border-slate-700 flex justify-between items-start gap-3 bg-slate-50 dark:bg-slate-800/50">
+                <div class="min-w-0 flex-grow">
+                    <span id="preview-category" class="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300 mb-1"></span>
+                    <h3 id="preview-title" class="text-base font-bold text-slate-800 dark:text-white break-words leading-snug"></h3>
+                </div>
+                <button onclick="previewManager.close()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors p-1 rounded-md hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0">
+                    <i class="ph ph-x text-lg"></i>
+                </button>
+            </div>
+            <div class="p-5 overflow-y-auto flex-grow">
+                <pre id="preview-content" class="text-sm text-slate-700 dark:text-slate-200 font-mono whitespace-pre-wrap break-words m-0 leading-relaxed bg-slate-50 dark:bg-slate-900/50 p-4 rounded-lg border border-slate-200 dark:border-slate-700"></pre>
+            </div>
+            <div class="px-5 py-3 border-t border-slate-100 dark:border-slate-700 flex justify-end gap-2 bg-slate-50 dark:bg-slate-800/50">
+                <button type="button" onclick="previewManager.editCurrent()" class="px-3.5 py-1.5 text-sm border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 rounded-md hover:bg-slate-100 dark:hover:bg-slate-700 font-medium flex items-center gap-1.5 transition-colors">
+                    <i class="ph ph-pencil-simple"></i> 編輯
+                </button>
+                <button type="button" onclick="previewManager.copyCurrent()" class="px-3.5 py-1.5 text-sm bg-indigo-600 text-white rounded-md hover:bg-indigo-700 font-medium flex items-center gap-1.5 transition-colors">
+                    <i class="ph ph-copy"></i> 複製內容
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 動態變數填空彈窗 -->
+    <div id="var-prompt-modal" onclick="if(event.target === this) varPromptManager.close()" class="fixed inset-0 bg-slate-900/50 dark:bg-slate-900/70 backdrop-blur-sm z-[55] hidden opacity-0 transition-opacity flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-xl w-full max-w-md overflow-hidden transform scale-95 transition-transform" id="var-prompt-content">
+            <div class="px-5 py-3 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
+                <h3 class="text-base font-bold text-slate-800 dark:text-white flex items-center gap-2"><i class="ph ph-brackets-curly text-indigo-500"></i> 填寫動態變數</h3>
+                <button onclick="varPromptManager.close()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors p-1 rounded-md hover:bg-slate-200 dark:hover:bg-slate-700">
+                    <i class="ph ph-x text-lg"></i>
+                </button>
+            </div>
+            <form id="var-prompt-form" onsubmit="varPromptManager.submit(event)" class="p-5 space-y-3 max-h-[75vh] overflow-y-auto">
+                <p id="var-prompt-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mb-2"></p>
+                <div id="var-prompt-fields" class="space-y-3"></div>
+                <div class="pt-3 flex gap-2">
+                    <button type="button" onclick="varPromptManager.close()" class="flex-1 px-3 py-1.5 text-sm border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 rounded-md hover:bg-slate-50 dark:hover:bg-slate-700 font-medium">取消</button>
+                    <button type="submit" class="flex-1 px-3 py-1.5 text-sm bg-indigo-600 text-white rounded-md hover:bg-indigo-700 font-medium flex justify-center items-center gap-1.5">
+                        <i class="ph ph-copy"></i> 替換並複製
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -240,14 +306,15 @@
     </div>
 
     <!-- 自訂刪除確認 -->
-    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 dark:bg-slate-900/80 backdrop-blur-sm z-[60] hidden opacity-0 transition-opacity flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-xl w-full max-w-[320px] overflow-hidden transform scale-95 transition-transform" id="confirm-content">
+    <div id="confirm-modal" onclick="if(event.target === this) dialogManager.cancelConfirm()" class="fixed inset-0 bg-slate-900/60 dark:bg-slate-900/80 backdrop-blur-sm z-[60] hidden opacity-0 transition-opacity flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-xl w-full max-w-[340px] overflow-hidden transform scale-95 transition-transform" id="confirm-content">
             <div class="p-5 text-center">
                 <div class="w-12 h-12 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-full flex items-center justify-center mx-auto mb-3">
                     <i class="ph-fill ph-warning text-2xl"></i>
                 </div>
-                <h3 class="text-base font-bold text-slate-800 dark:text-white mb-1">確定要執行嗎？</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">此動作無法復原，請確認是否繼續。</p>
+                <h3 id="confirm-title" class="text-base font-bold text-slate-800 dark:text-white mb-1">確定要執行嗎？</h3>
+                <p id="confirm-message" class="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-relaxed">此動作無法復原，請確認是否繼續。</p>
+                <div id="confirm-extra" class="hidden mb-4 text-left"></div>
                 <div class="flex gap-2">
                     <button onclick="dialogManager.cancelConfirm()" class="flex-1 px-3 py-2 text-sm border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 rounded-md hover:bg-slate-50 dark:hover:bg-slate-700 font-medium transition-colors">取消</button>
                     <button id="confirm-btn-yes" class="flex-1 px-3 py-2 text-sm bg-red-600 text-white rounded-md hover:bg-red-700 font-medium transition-colors">確認</button>
@@ -263,7 +330,7 @@
     </div>
 
     <!-- 變數說明 -->
-    <div id="help-modal" class="fixed inset-0 bg-slate-900/40 dark:bg-slate-900/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity flex items-center justify-center p-4">
+    <div id="help-modal" onclick="if(event.target === this) helpManager.close()" class="fixed inset-0 bg-slate-900/40 dark:bg-slate-900/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-800 rounded-xl shadow-xl w-full max-w-md overflow-hidden transform scale-95 transition-transform" id="help-content">
             <div class="px-5 py-3 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
                 <h3 class="text-base font-bold text-slate-800 dark:text-white flex items-center gap-2"><i class="ph-fill ph-info"></i> 動態變數說明</h3>
@@ -271,18 +338,33 @@
                     <i class="ph ph-x text-lg"></i>
                 </button>
             </div>
-            <div class="p-5 overflow-y-auto max-h-[70vh]">
+            <div class="p-5 overflow-y-auto max-h-[75vh]">
                 <p class="text-sm text-slate-600 dark:text-slate-400 mb-4 leading-relaxed">
-                    在新增或編輯字串的內容時，您可以輸入特定的「變數標籤」。當您點擊複製該字串時，系統會自動將變數替換為當下真實的資料，成為更強大的生產力工具。
+                    在新增或編輯字串內容時，可插入下列「動態變數」。點擊複製時，系統會自動替換為當下資料；若使用自訂變數，會跳出填空視窗讓您快速輸入後再複製。
                 </p>
-                <div class="space-y-3">
+                <div class="space-y-2.5">
                     <div class="bg-slate-50 dark:bg-slate-900/50 p-3 rounded-lg border border-slate-200 dark:border-slate-700">
                         <div class="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1">{{date}}</div>
-                        <div class="text-xs text-slate-700 dark:text-slate-300">自動替換為今日日期 (例如：2026/5/5)。</div>
+                        <div class="text-xs text-slate-700 dark:text-slate-300">自動替換為今日日期（例如：<span class="font-mono">2026/12/29</span>）。</div>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-900/50 p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+                        <div class="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1">{{time}}</div>
+                        <div class="text-xs text-slate-700 dark:text-slate-300">自動替換為目前時間（24 小時制，例如：<span class="font-mono">22:05</span>）。</div>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-900/50 p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+                        <div class="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1">{{datetime}}</div>
+                        <div class="text-xs text-slate-700 dark:text-slate-300">自動替換為今日日期與時間（例如：<span class="font-mono">2026/12/29 22:05</span>）。</div>
                     </div>
                     <div class="bg-slate-50 dark:bg-slate-900/50 p-3 rounded-lg border border-slate-200 dark:border-slate-700">
                         <div class="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1">{{clipboard}}</div>
-                        <div class="text-xs text-slate-700 dark:text-slate-300">自動帶入您當下剪貼簿中複製的文字 (需瀏覽器允許權限)。</div>
+                        <div class="text-xs text-slate-700 dark:text-slate-300">自動帶入您當下剪貼簿中的文字（需瀏覽器允許權限）。</div>
+                    </div>
+                    <div class="bg-indigo-50/70 dark:bg-indigo-900/20 p-3 rounded-lg border border-indigo-200 dark:border-indigo-800">
+                        <div class="font-mono text-xs font-bold text-indigo-700 dark:text-indigo-300 mb-1">{{自訂變數}} 或 {{自訂變數:預設值}}</div>
+                        <div class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                            互動式填空變數。點擊複製時會彈出輸入框，相同名稱會一次替換所有出現位置。<br>
+                            範例：<span class="font-mono text-indigo-600 dark:text-indigo-400">{{藥名}}</span>、<span class="font-mono text-indigo-600 dark:text-indigo-400">{{主題:用藥衛教}}</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -294,13 +376,16 @@
         <i class="ph ph-caret-up text-2xl group-hover:-translate-y-1 transition-transform"></i>
     </button>
 
+    <!-- 標題完整提示 (固定定位避免被容器裁切) -->
+    <div id="title-tooltip" class="fixed z-[80] hidden pointer-events-none max-w-xs px-2.5 py-1.5 rounded-md text-xs font-medium bg-slate-900 dark:bg-slate-700 text-white shadow-lg border border-slate-700 dark:border-slate-600 break-words leading-snug"></div>
+
     <!-- JavaScript 核心邏輯 -->
     <script>
         const CONFIG = {
             GOOGLE_SHEETS_API_URL: "https://script.google.com/macros/s/AKfycbxoAWQMN0Uhei-yQ835-vxxv6ItdqpBe8TIpkI2dLe4pIwQTdQJ99QVp_VJd4_V2dMJ/exec", 
             DEFAULT_CATEGORY: "全部 (All)",
             SYSTEM_ID: "__SYSTEM_CATEGORIES__",
-            PASSWORD: "789" 
+            PREFS_ID: "__SYSTEM_PREFS__"
         };
 
         let appState = {
@@ -308,18 +393,21 @@
             categories: ["公司資訊", "程式設計", "客服用語"], 
             currentCategory: CONFIG.DEFAULT_CATEGORY,
             searchQuery: "",
-            favorites: JSON.parse(localStorage.getItem('snippet_manager_favorites') || '[]'),
+            favorites: JSON.parse(localStorage.getItem('snippet_manager_favorites') || '[]').map(String),
+            customOrder: [],
             isBatchMode: false,
             selectedIds: [],
             pageSize: 15, // 更改為 15
             currentPage: 1,
-            isAuthenticated: false 
+            isAuthenticated: false,
+            authToken: ""
         };
 
         // 新增：分頁管理器
         const paginationManager = {
-            getTotalPages() {
-                return Math.ceil(uiManager.getFilteredSnippets().length / appState.pageSize) || 1;
+            getTotalPages(totalItems = null) {
+                const count = totalItems !== null ? totalItems : uiManager.getFilteredSnippets().length;
+                return Math.ceil(count / appState.pageSize) || 1;
             },
             goToFirst() {
                 if (appState.currentPage !== 1) {
@@ -346,18 +434,18 @@
                     uiManager.renderSnippetsWithTransition();
                 }
             },
-            updateControls() {
+            updateControls(totalItems = null) {
                 const controls = document.getElementById('pagination-controls');
                 if(!controls) return;
                 
-                const totalItems = uiManager.getFilteredSnippets().length;
-                if (totalItems <= appState.pageSize) {
+                const count = totalItems !== null ? totalItems : uiManager.getFilteredSnippets().length;
+                if (count <= appState.pageSize) {
                     controls.classList.add('hidden');
                     return;
                 }
                 controls.classList.remove('hidden');
                 
-                const totalPages = this.getTotalPages();
+                const totalPages = this.getTotalPages(count);
                 document.getElementById('page-info').innerText = `第 ${appState.currentPage} / ${totalPages} 頁`;
                 
                 document.getElementById('page-first').disabled = appState.currentPage === 1;
@@ -368,36 +456,150 @@
         };
 
         const authManager = {
+            TOKEN_KEY: 'snippet_auth_token',
+            getToken() {
+                return appState.authToken || sessionStorage.getItem(this.TOKEN_KEY) || "";
+            },
             init() {
-                const isAuth = sessionStorage.getItem('snippet_auth') === 'true';
-                if (isAuth) {
+                // 清除舊版前端密碼驗證標記
+                sessionStorage.removeItem('snippet_auth');
+
+                if (!dataService.isUsingGoogleSheets()) {
                     appState.isAuthenticated = true;
-                    const overlay = document.getElementById('login-overlay');
-                    if(overlay) overlay.classList.add('hidden');
-                } else {
-                    document.body.style.overflow = 'hidden'; 
+                    appState.authToken = "local";
+                    document.getElementById('login-overlay')?.classList.add('hidden');
+                    document.body.style.overflow = '';
+                    return true;
+                }
+
+                const token = sessionStorage.getItem(this.TOKEN_KEY) || "";
+                if (token) {
+                    appState.authToken = token;
+                    appState.isAuthenticated = true;
+                    document.getElementById('login-overlay')?.classList.add('hidden');
+                    document.body.style.overflow = '';
+                    return true;
+                }
+
+                appState.authToken = "";
+                appState.isAuthenticated = false;
+                document.getElementById('login-overlay')?.classList.remove('hidden', 'opacity-0');
+                document.getElementById('login-box')?.classList.remove('scale-95');
+                document.body.style.overflow = 'hidden';
+                return false;
+            },
+            togglePasswordVisibility() {
+                const input = document.getElementById('login-password');
+                const icon = document.getElementById('toggle-pwd-icon');
+                const btn = document.getElementById('toggle-pwd-btn');
+                if (!input || !icon) return;
+                const showing = input.type === 'text';
+                input.type = showing ? 'password' : 'text';
+                icon.className = showing ? 'ph ph-eye text-lg' : 'ph ph-eye-slash text-lg';
+                if (btn) btn.title = showing ? '顯示密碼' : '隱藏密碼';
+                input.focus();
+            },
+            showError(msg) {
+                const err = document.getElementById('login-error');
+                if (!err) return;
+                err.innerText = msg;
+                err.classList.remove('hidden');
+            },
+            hideError() {
+                const err = document.getElementById('login-error');
+                if (err) err.classList.add('hidden');
+            },
+            async login(e) {
+                e.preventDefault();
+                this.hideError();
+                const pwdInput = document.getElementById('login-password');
+                const btn = document.getElementById('login-submit-btn');
+                const pwd = pwdInput ? pwdInput.value : '';
+
+                if (!dataService.isUsingGoogleSheets()) {
+                    appState.isAuthenticated = true;
+                    appState.authToken = "local";
+                    document.getElementById('login-overlay')?.classList.add('hidden');
+                    document.body.style.overflow = '';
+                    await uiManager.onAuthenticated();
+                    return;
+                }
+
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="ph ph-spinner animate-spin"></i><span>驗證中...</span>';
+                }
+
+                try {
+                    const response = await fetch(CONFIG.GOOGLE_SHEETS_API_URL, {
+                        method: "POST",
+                        body: JSON.stringify({ action: "login", password: pwd })
+                    });
+                    const text = await response.text();
+                    let result = null;
+                    try { result = JSON.parse(text); } catch (_) {}
+
+                    if (result && result.status === 'success' && result.token) {
+                        sessionStorage.setItem(this.TOKEN_KEY, String(result.token));
+                        appState.authToken = String(result.token);
+                        appState.isAuthenticated = true;
+                        if (pwdInput) pwdInput.value = "";
+
+                        const overlay = document.getElementById('login-overlay');
+                        const box = document.getElementById('login-box');
+                        if (box) box.classList.add('scale-95');
+                        if (overlay) overlay.classList.add('opacity-0');
+                        setTimeout(() => {
+                            if (overlay) overlay.classList.add('hidden');
+                            document.body.style.overflow = '';
+                        }, 300);
+
+                        await uiManager.onAuthenticated();
+                    } else if (result && result.code === 'UNAUTHORIZED') {
+                        this.showError(result.message || "密碼錯誤，請重試。");
+                        if (pwdInput) pwdInput.select();
+                    } else {
+                        this.showError("後端尚未更新，請先部署新版 GAS 程式碼。");
+                    }
+                } catch (err) {
+                    this.showError("無法連線至驗證伺服器，請檢查網路或 GAS 部署。");
+                } finally {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = '登入';
+                    }
                 }
             },
-            login(e) {
-                e.preventDefault();
-                const pwd = document.getElementById('login-password').value;
-                if (pwd === CONFIG.PASSWORD) {
-                    sessionStorage.setItem('snippet_auth', 'true');
-                    appState.isAuthenticated = true;
-                    
-                    const overlay = document.getElementById('login-overlay');
-                    const box = document.getElementById('login-box');
-                    if(box) box.classList.add('scale-95');
-                    if(overlay) overlay.classList.add('opacity-0');
-                    
-                    setTimeout(() => {
-                        if(overlay) overlay.classList.add('hidden');
-                        document.body.style.overflow = '';
-                    }, 300);
-                } else {
-                    const err = document.getElementById('login-error');
-                    if(err) err.classList.remove('hidden');
-                    setTimeout(() => { if(err) err.classList.add('hidden'); }, 3000);
+            logout(reason = null) {
+                const oldToken = this.getToken();
+                if (oldToken && dataService.isUsingGoogleSheets()) {
+                    fetch(CONFIG.GOOGLE_SHEETS_API_URL, {
+                        method: "POST",
+                        body: JSON.stringify({ action: "logout", token: oldToken })
+                    }).catch(() => {});
+                }
+                sessionStorage.removeItem(this.TOKEN_KEY);
+                localStorage.removeItem(dataService.CLOUD_CACHE_KEY);
+                appState.authToken = "";
+                appState.isAuthenticated = false;
+                appState.snippets = [];
+                appState.selectedIds = [];
+                appState.customOrder = [];
+                if (appState.isBatchMode) batchManager.toggleMode();
+                uiManager.hideStatus();
+                uiManager.render();
+
+                const overlay = document.getElementById('login-overlay');
+                const box = document.getElementById('login-box');
+                const pwdInput = document.getElementById('login-password');
+                if (overlay) overlay.classList.remove('hidden', 'opacity-0');
+                if (box) box.classList.remove('scale-95');
+                document.body.style.overflow = 'hidden';
+                if (reason) this.showError(reason);
+                else this.hideError();
+                if (pwdInput) {
+                    pwdInput.value = "";
+                    setTimeout(() => pwdInput.focus(), 100);
                 }
             }
         };
@@ -454,6 +656,7 @@
                     categories: appState.categories,
                     snippets: appState.snippets,
                     favorites: appState.favorites,
+                    order: appState.customOrder,
                     exportDate: new Date().toISOString()
                 };
                 const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportObj, null, 2));
@@ -467,23 +670,36 @@
                 const file = event.target.files[0];
                 if (!file) return;
                 const reader = new FileReader();
-                reader.onload = async (e) => {
+                reader.onload = (e) => {
                     try {
                         const imported = JSON.parse(e.target.result);
-                        if(imported.categories && imported.snippets) {
-                            appState.categories = imported.categories;
-                            appState.snippets = imported.snippets;
-                            appState.favorites = imported.favorites || [];
+                        if(Array.isArray(imported.categories) && Array.isArray(imported.snippets)) {
+                            appState.categories = [...imported.categories];
+                            appState.snippets = imported.snippets.map(s => ({ ...s, id: String(s.id) }));
+                            const validIds = new Set(appState.snippets.map(s => s.id));
+                            appState.favorites = Array.isArray(imported.favorites)
+                                ? [...new Set(imported.favorites.map(String).filter(id => validIds.has(id)))]
+                                : [];
+                            appState.customOrder = Array.isArray(imported.order)
+                                ? [...new Set(imported.order.map(String).filter(id => validIds.has(id)))]
+                                : [];
                             localStorage.setItem('snippet_manager_favorites', JSON.stringify(appState.favorites));
                             
-                            await dataService.saveCategories();
-                            for(const s of appState.snippets) {
-                                await dataService.saveSnippet(s, false, true); 
-                            }
-                            
+                            dataService.saveLocalCache();
                             settingsManager.close();
                             uiManager.renderWithTransition();
-                            uiManager.showToast("資料匯入成功！");
+                            uiManager.showToast(dataService.isUsingGoogleSheets() ? "匯入成功，批次同步中..." : "資料匯入成功！");
+
+                            if (dataService.isUsingGoogleSheets()) {
+                                const payloadItems = [
+                                    { id: CONFIG.SYSTEM_ID, category: "SYSTEM", title: "CATEGORIES_CONFIG", content: JSON.stringify(appState.categories) },
+                                    { id: CONFIG.PREFS_ID, category: "SYSTEM", title: "PREFS_CONFIG", content: JSON.stringify({ favorites: appState.favorites, order: appState.customOrder }) },
+                                    ...appState.snippets.map(s => ({ ...s }))
+                                ];
+                                dataService.batchSave(payloadItems, "匯入批次同步中...").catch(() => {
+                                    uiManager.showToast("匯入雲端同步失敗", true);
+                                });
+                            }
                         } else {
                             throw new Error("格式不符");
                         }
@@ -503,6 +719,8 @@
                 const btn = document.getElementById('batch-mode-btn');
                 const toolbar = document.getElementById('batch-toolbar');
                 const container = document.getElementById('snippets-container');
+                const countEl = document.getElementById('batch-count');
+                if (countEl) countEl.innerText = '0';
                 
                 if(appState.isBatchMode) {
                     if(btn) btn.classList.add('bg-indigo-100', 'dark:bg-indigo-900', 'text-indigo-700', 'dark:text-indigo-300');
@@ -528,154 +746,437 @@
                 if (!select) return;
                 select.innerHTML = '<option value="">-- 移動至分類 --</option>';
                 appState.categories.forEach(cat => {
-                    select.innerHTML += `<option value="${cat}">${cat}</option>`;
+                    const safe = utils.escapeHTML(cat);
+                    select.innerHTML += `<option value="${safe}">${safe}</option>`;
                 });
             },
-            async deleteSelected() {
+            deleteSelected() {
                 if (appState.selectedIds.length === 0) return uiManager.showToast("未選取任何項目", true);
-                uiManager.showStatus("批次刪除中...", true);
-                for(const id of appState.selectedIds) {
-                    await dataService.deleteSnippet(id, true); 
-                }
+                const ids = [...appState.selectedIds].map(String);
+                const idSet = new Set(ids);
+                const prevSnippets = appState.snippets.map(s => ({ ...s }));
+                const prevFavs = [...appState.favorites];
+                const prevOrder = [...appState.customOrder];
+
+                appState.snippets = appState.snippets.filter(s => !idSet.has(s.id));
+                const prefsChanged = dataService.prunePrefsLocal();
                 appState.selectedIds = [];
-                this.toggleMode(); 
-                uiManager.hideStatus();
-                uiManager.showToast("批次刪除完成！");
+                this.toggleMode();
+                dataService.saveLocalCache();
+                uiManager.renderWithTransition();
+                uiManager.showToast(`已刪除 ${ids.length} 筆項目！`);
+
+                if (dataService.isUsingGoogleSheets()) {
+                    dataService.batchDelete(ids, `批次刪除同步中 (${ids.length} 筆)...`).catch(() => {
+                        appState.snippets = prevSnippets;
+                        appState.favorites = prevFavs;
+                        appState.customOrder = prevOrder;
+                        localStorage.setItem('snippet_manager_favorites', JSON.stringify(appState.favorites));
+                        dataService.saveLocalCache();
+                        uiManager.renderWithTransition();
+                        uiManager.showToast("批次刪除同步失敗，已還原", true);
+                    });
+                    if (prefsChanged) dataService.savePrefs();
+                }
             },
-            async moveSelected() {
+            moveSelected() {
                 if (appState.selectedIds.length === 0) return uiManager.showToast("未選取任何項目", true);
                 const targetCat = document.getElementById('batch-move-select')?.value;
                 if (!targetCat) return uiManager.showToast("請選擇目標分類", true);
                 
-                uiManager.showStatus("批次移動中...", true);
-                for(const id of appState.selectedIds) {
-                    const snippet = appState.snippets.find(s => s.id === id);
-                    if(snippet) {
+                const idSet = new Set(appState.selectedIds.map(String));
+                const prevSnippets = appState.snippets.map(s => ({ ...s }));
+                const toMove = [];
+                appState.snippets.forEach(snippet => {
+                    if (idSet.has(snippet.id)) {
                         snippet.category = targetCat;
-                        await dataService.saveSnippet(snippet, false, true); 
+                        toMove.push({ ...snippet });
                     }
-                }
+                });
                 appState.selectedIds = [];
-                this.toggleMode(); 
-                uiManager.hideStatus();
-                uiManager.showToast("批次移動完成！");
+                this.toggleMode();
+                dataService.saveLocalCache();
+                uiManager.renderWithTransition();
+                uiManager.showToast(`已移動 ${toMove.length} 筆項目！`);
+
+                if (dataService.isUsingGoogleSheets() && toMove.length > 0) {
+                    dataService.batchSave(toMove, `批次移動同步中 (${toMove.length} 筆)...`).catch(() => {
+                        appState.snippets = prevSnippets;
+                        dataService.saveLocalCache();
+                        uiManager.renderWithTransition();
+                        uiManager.showToast("批次移動同步失敗，已還原", true);
+                    });
+                }
             }
         };
 
         const dataService = {
+            CLOUD_CACHE_KEY: 'snippet_manager_cloud_cache',
+            syncQueue: Promise.resolve(),
+            pendingSyncCount: 0,
+            statusHideTimer: null,
+
             isUsingGoogleSheets: () => CONFIG.GOOGLE_SHEETS_API_URL.length > 10,
 
-            async fetchSnippets() {
+            generateId() {
+                let id = Date.now().toString();
+                while (appState.snippets.some(s => String(s.id) === id)) {
+                    id = (Number(id) + 1).toString();
+                }
+                return id;
+            },
+
+            saveLocalCache() {
+                const rawData = [
+                    ...appState.snippets,
+                    { id: CONFIG.SYSTEM_ID, category: "SYSTEM", title: "CATEGORIES_CONFIG", content: JSON.stringify(appState.categories) },
+                    { id: CONFIG.PREFS_ID, category: "SYSTEM", title: "PREFS_CONFIG", content: JSON.stringify({ favorites: appState.favorites, order: appState.customOrder }) }
+                ];
+                try {
+                    const key = this.isUsingGoogleSheets() ? this.CLOUD_CACHE_KEY : 'snippet_manager_data';
+                    localStorage.setItem(key, JSON.stringify(rawData));
+                } catch (e) {}
+            },
+
+            loadLocalCache() {
+                try {
+                    const key = this.isUsingGoogleSheets() ? this.CLOUD_CACHE_KEY : 'snippet_manager_data';
+                    const raw = localStorage.getItem(key);
+                    return raw ? JSON.parse(raw) : null;
+                } catch (e) {
+                    return null;
+                }
+            },
+
+            prunePrefsLocal() {
+                const validIds = new Set(appState.snippets.map(s => s.id));
+                const nextFavs = [...new Set(appState.favorites.map(String).filter(id => validIds.has(id)))];
+                const nextOrder = [...new Set(appState.customOrder.map(String).filter(id => validIds.has(id)))];
+                const changed = nextFavs.length !== appState.favorites.length || nextOrder.length !== appState.customOrder.length;
+                appState.favorites = nextFavs;
+                appState.customOrder = nextOrder;
+                localStorage.setItem('snippet_manager_favorites', JSON.stringify(appState.favorites));
+                return changed;
+            },
+
+            savePrefs(statusText = "同步偏好設定中...") {
+                this.prunePrefsLocal();
+                this.saveLocalCache();
+                if (!this.isUsingGoogleSheets()) return Promise.resolve();
+                const prefsSnippet = {
+                    id: CONFIG.PREFS_ID,
+                    category: "SYSTEM",
+                    title: "PREFS_CONFIG",
+                    content: JSON.stringify({ favorites: appState.favorites, order: appState.customOrder })
+                };
+                return this.enqueueSync(
+                    () => this.postToCloud({ action: "save", data: prefsSnippet }),
+                    statusText
+                ).catch(() => {
+                    uiManager.showToast("偏好設定同步失敗", true);
+                });
+            },
+
+            async postToCloud(payload, requireAuth = true) {
+                const body = requireAuth
+                    ? { ...payload, token: authManager.getToken() }
+                    : payload;
+                const response = await fetch(CONFIG.GOOGLE_SHEETS_API_URL, {
+                    method: "POST",
+                    body: JSON.stringify(body)
+                });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const text = await response.text();
+                let result;
+                try {
+                    result = text ? JSON.parse(text) : { status: 'success' };
+                } catch (e) {
+                    if (text && !text.trim().startsWith('{')) return { status: 'success' };
+                    throw e;
+                }
+                if (result && result.status === 'error') {
+                    if (result.code === 'UNAUTHORIZED') {
+                        authManager.logout("登入已過期，請重新登入。");
+                    }
+                    throw new Error(result.message || 'API error');
+                }
+                return result;
+            },
+
+            batchSave(items, statusText = "批次同步中...") {
+                if (!this.isUsingGoogleSheets() || !Array.isArray(items) || items.length === 0) {
+                    return Promise.resolve();
+                }
+                const snapshot = items.map(i => ({ ...i }));
+                return this.enqueueSync(
+                    () => this.postToCloud({ action: "batchSave", data: snapshot }),
+                    statusText
+                );
+            },
+
+            batchDelete(ids, statusText = "批次刪除同步中...") {
+                if (!this.isUsingGoogleSheets() || !Array.isArray(ids) || ids.length === 0) {
+                    return Promise.resolve();
+                }
+                const idSnapshot = ids.map(String);
+                return this.enqueueSync(
+                    () => this.postToCloud({ action: "batchDelete", ids: idSnapshot }),
+                    statusText
+                );
+            },
+
+            enqueueSync(taskFn, statusText = "雲端同步中...") {
+                if (this.statusHideTimer) {
+                    clearTimeout(this.statusHideTimer);
+                    this.statusHideTimer = null;
+                }
+                this.pendingSyncCount++;
+                uiManager.showStatus(statusText, true);
+
+                const run = this.syncQueue.then(() => taskFn());
+                this.syncQueue = run.then(
+                    () => {
+                        this.pendingSyncCount = Math.max(0, this.pendingSyncCount - 1);
+                        if (this.pendingSyncCount === 0) {
+                            uiManager.showStatus("已同步", false, false, true);
+                            this.statusHideTimer = setTimeout(() => {
+                                if (this.pendingSyncCount === 0) uiManager.hideStatus();
+                            }, 1200);
+                        }
+                    },
+                    () => {
+                        this.pendingSyncCount = Math.max(0, this.pendingSyncCount - 1);
+                        if (this.pendingSyncCount === 0) {
+                            uiManager.showStatus("部分同步失敗", false, true);
+                            this.statusHideTimer = setTimeout(() => {
+                                if (this.pendingSyncCount === 0) uiManager.hideStatus();
+                            }, 2500);
+                        }
+                    }
+                );
+                return run;
+            },
+
+            async fetchSnippets(onBackgroundUpdate = null) {
                 if (this.isUsingGoogleSheets()) {
-                    try {
-                        uiManager.showStatus("載入資料中...", true);
-                        const response = await fetch(CONFIG.GOOGLE_SHEETS_API_URL);
-                        const data = await response.json();
-                        this.processRawData(data.data || []);
-                        uiManager.hideStatus();
-                    } catch (error) {
-                        uiManager.showStatus("讀取失敗，請檢查網路。", false, true);
+                    if (!appState.isAuthenticated || !authManager.getToken()) return;
+                    const cached = this.loadLocalCache();
+                    const hasCache = Array.isArray(cached) && cached.length > 0;
+                    if (hasCache) {
+                        this.processRawData(cached);
+                        if (typeof onBackgroundUpdate === 'function') onBackgroundUpdate();
+                    }
+
+                    const doFetch = async () => {
+                        try {
+                            if (!hasCache) uiManager.showStatus("載入資料中...", true);
+                            else if (this.pendingSyncCount === 0) uiManager.showStatus("更新資料中...", true);
+                            const data = await this.postToCloud({ action: "list" });
+                            if (this.pendingSyncCount === 0) {
+                                this.processRawData(data.data || []);
+                                this.saveLocalCache();
+                                if (typeof onBackgroundUpdate === 'function') onBackgroundUpdate();
+                                uiManager.hideStatus();
+                            }
+                        } catch (error) {
+                            if (!appState.isAuthenticated) return;
+                            if (!hasCache) uiManager.showStatus("讀取失敗，請檢查網路。", false, true);
+                            else if (this.pendingSyncCount === 0) uiManager.hideStatus();
+                        }
+                    };
+
+                    if (hasCache) {
+                        doFetch();
+                    } else {
+                        await doFetch();
                     }
                 } else {
-                    const localData = localStorage.getItem('snippet_manager_data');
-                    this.processRawData(localData ? JSON.parse(localData) : [
+                    const localData = this.loadLocalCache();
+                    this.processRawData(localData || [
                         { id: Date.now().toString(), category: "公司資訊", title: "公司統編", content: "12345678" }
                     ]);
                 }
             },
 
             processRawData(rawData) {
-                const sysSnippet = rawData.find(s => s.id === CONFIG.SYSTEM_ID);
+                const normalized = (rawData || []).map(s => ({ ...s, id: String(s.id) }));
+                const sysSnippet = normalized.find(s => s.id === CONFIG.SYSTEM_ID);
                 if (sysSnippet) {
                     try { appState.categories = JSON.parse(sysSnippet.content); } catch(e){}
                 }
-                appState.snippets = rawData.filter(s => s.id !== CONFIG.SYSTEM_ID);
-            },
+                const prefsSnippet = normalized.find(s => s.id === CONFIG.PREFS_ID);
+                appState.snippets = normalized.filter(s => s.id !== CONFIG.SYSTEM_ID && s.id !== CONFIG.PREFS_ID);
 
-            async saveSnippet(snippetData, isSystem = false, silent = false) {
-                if (this.isUsingGoogleSheets()) {
+                if (prefsSnippet) {
                     try {
-                        if(!isSystem && !silent) uiManager.showStatus("儲存中...", true);
-                        const response = await fetch(CONFIG.GOOGLE_SHEETS_API_URL, {
-                            method: "POST",
-                            body: JSON.stringify({ action: "save", data: snippetData })
-                        });
-                        const result = await response.json();
-                        if(result.status === 'success' && !isSystem && !silent) await this.fetchSnippets();
-                    } catch (error) {
-                        uiManager.showToast("儲存失敗", true);
-                    }
-                } else {
-                    const rawData = [
-                        ...appState.snippets.filter(s => s.id !== snippetData.id), 
-                        { id: CONFIG.SYSTEM_ID, category: "SYSTEM", title: "SYS", content: JSON.stringify(appState.categories) }
-                    ];
-                    
-                    if (!isSystem) {
-                        if (!snippetData.id) snippetData.id = Date.now().toString();
-                        rawData.push(snippetData);
-                        const existingIdx = appState.snippets.findIndex(s => s.id === snippetData.id);
-                        if(existingIdx > -1) appState.snippets[existingIdx] = snippetData;
-                        else appState.snippets.push(snippetData);
-                    } else {
-                        const idx = rawData.findIndex(s => s.id === CONFIG.SYSTEM_ID);
-                        if(idx > -1) rawData[idx] = snippetData;
-                    }
-
-                    localStorage.setItem('snippet_manager_data', JSON.stringify(rawData));
-                    if(!silent) this.processRawData(rawData);
+                        const prefs = JSON.parse(prefsSnippet.content);
+                        if (Array.isArray(prefs.favorites)) appState.favorites = prefs.favorites.map(String);
+                        if (Array.isArray(prefs.order)) appState.customOrder = prefs.order.map(String);
+                    } catch(e){}
                 }
+                this.prunePrefsLocal();
             },
 
-            async saveCategories() {
+            saveSnippet(snippetData, isSystem = false, silent = false, statusText = "雲端同步中...") {
+                if (isSystem) {
+                    const payload = { ...snippetData, id: String(snippetData.id) };
+                    this.saveLocalCache();
+                    if (!this.isUsingGoogleSheets()) return Promise.resolve();
+                    return this.enqueueSync(
+                        () => this.postToCloud({ action: "save", data: payload }),
+                        statusText
+                    ).catch(() => {
+                        if (!silent) uiManager.showToast("分類設定同步失敗", true);
+                    });
+                }
+
+                const isNew = !snippetData.id;
+                const item = {
+                    ...snippetData,
+                    id: isNew ? this.generateId() : String(snippetData.id)
+                };
+                const existingIdx = appState.snippets.findIndex(s => s.id === item.id);
+                const prevSnapshot = existingIdx > -1 ? { ...appState.snippets[existingIdx] } : null;
+
+                if (existingIdx > -1) appState.snippets[existingIdx] = item;
+                else {
+                    appState.snippets.push(item);
+                    if (appState.customOrder.length > 0 && !appState.customOrder.includes(item.id)) {
+                        appState.customOrder.unshift(item.id);
+                    }
+                }
+                this.saveLocalCache();
+
+                if (!this.isUsingGoogleSheets()) return Promise.resolve();
+
+                return this.enqueueSync(
+                    () => this.postToCloud({ action: "save", data: item }),
+                    statusText
+                ).then((result) => {
+                    if (isNew && result && result.id && String(result.id) !== item.id) {
+                        const serverId = String(result.id);
+                        const idx = appState.snippets.findIndex(s => s.id === item.id);
+                        if (idx > -1) appState.snippets[idx].id = serverId;
+                        const favIdx = appState.favorites.indexOf(item.id);
+                        if (favIdx > -1) {
+                            appState.favorites[favIdx] = serverId;
+                            localStorage.setItem('snippet_manager_favorites', JSON.stringify(appState.favorites));
+                        }
+                        const orderIdx = appState.customOrder.indexOf(item.id);
+                        if (orderIdx > -1) appState.customOrder[orderIdx] = serverId;
+                        this.saveLocalCache();
+                        if (!silent) uiManager.renderSnippets();
+                    }
+                }).catch(() => {
+                    if (prevSnapshot) {
+                        const idx = appState.snippets.findIndex(s => s.id === item.id);
+                        if (idx > -1) appState.snippets[idx] = prevSnapshot;
+                        else appState.snippets.push(prevSnapshot);
+                    } else {
+                        appState.snippets = appState.snippets.filter(s => s.id !== item.id);
+                        this.prunePrefsLocal();
+                    }
+                    this.saveLocalCache();
+                    uiManager.renderSnippetsWithTransition();
+                    if (!silent && appState.isAuthenticated) uiManager.showToast("儲存失敗，已還原變更", true);
+                });
+            },
+
+            saveCategories(renamedSnippets = []) {
                 const sysSnippet = {
                     id: CONFIG.SYSTEM_ID,
                     category: "SYSTEM",
                     title: "CATEGORIES_CONFIG",
                     content: JSON.stringify(appState.categories)
                 };
-                await this.saveSnippet(sysSnippet, true);
+                this.saveLocalCache();
+
+                if (!this.isUsingGoogleSheets()) return Promise.resolve();
+
+                if (renamedSnippets.length === 0) {
+                    return this.enqueueSync(
+                        () => this.postToCloud({ action: "save", data: sysSnippet }),
+                        "雲端同步中..."
+                    ).catch(() => {
+                        if (appState.isAuthenticated) uiManager.showToast("分類設定同步失敗", true);
+                    });
+                }
+
+                const batchItems = [sysSnippet, ...renamedSnippets.map(s => ({ ...s }))];
+                return this.batchSave(batchItems, `批次更新分類中 (${batchItems.length} 筆)...`).catch(() => {
+                    if (appState.isAuthenticated) uiManager.showToast("分類設定同步失敗", true);
+                });
             },
 
-            async deleteSnippet(id, silent = false) {
-                if (this.isUsingGoogleSheets()) {
-                    try {
-                        if(!silent) uiManager.showStatus("刪除中...", true);
-                        await fetch(CONFIG.GOOGLE_SHEETS_API_URL, {
-                            method: "POST",
-                            body: JSON.stringify({ action: "delete", id: id })
-                        });
-                        if(!silent) await this.fetchSnippets();
-                    } catch (error) {
-                        uiManager.showToast("刪除失敗", true);
-                    }
-                } else {
-                    const rawData = localStorage.getItem('snippet_manager_data');
-                    let parsed = rawData ? JSON.parse(rawData) : [];
-                    parsed = parsed.filter(s => s.id !== id);
-                    localStorage.setItem('snippet_manager_data', JSON.stringify(parsed));
-                    
-                    appState.snippets = appState.snippets.filter(s => s.id !== id);
-                }
-                
-                if(!silent) {
+            deleteSnippet(id, silent = false, statusText = "雲端同步中...") {
+                const targetId = String(id);
+                const prevIdx = appState.snippets.findIndex(s => s.id === targetId);
+                const prevSnippet = prevIdx > -1 ? { ...appState.snippets[prevIdx] } : null;
+                const prevFavs = [...appState.favorites];
+                const prevOrder = [...appState.customOrder];
+
+                appState.snippets = appState.snippets.filter(s => s.id !== targetId);
+                const prefsChanged = this.prunePrefsLocal();
+                this.saveLocalCache();
+
+                if (!silent) {
                     uiManager.renderWithTransition();
                     uiManager.showToast("已刪除！");
                 }
+
+                if (!this.isUsingGoogleSheets()) return Promise.resolve();
+
+                const delTask = this.enqueueSync(
+                    () => this.postToCloud({ action: "delete", id: targetId }),
+                    statusText
+                ).catch(() => {
+                    if (prevSnippet && !appState.snippets.some(s => s.id === prevSnippet.id)) {
+                        appState.snippets.splice(Math.min(prevIdx, appState.snippets.length), 0, prevSnippet);
+                        appState.favorites = prevFavs;
+                        appState.customOrder = prevOrder;
+                        localStorage.setItem('snippet_manager_favorites', JSON.stringify(appState.favorites));
+                        this.saveLocalCache();
+                        uiManager.renderWithTransition();
+                    }
+                    if (!silent && appState.isAuthenticated) uiManager.showToast("刪除失敗，已還原", true);
+                });
+                if (prefsChanged) this.savePrefs();
+                return delTask;
             }
         };
 
         const dialogManager = {
             confirmCallback: null,
-            openConfirm(onConfirm) {
+            openConfirm(onConfirm, options = {}) {
                 this.confirmCallback = onConfirm;
                 const modal = document.getElementById('confirm-modal');
                 const content = document.getElementById('confirm-content');
+                const titleEl = document.getElementById('confirm-title');
+                const msgEl = document.getElementById('confirm-message');
+                const extraEl = document.getElementById('confirm-extra');
+                const yesBtn = document.getElementById('confirm-btn-yes');
                 if(!modal || !content) return;
-                document.getElementById('confirm-btn-yes').onclick = () => {
-                    if (this.confirmCallback) this.confirmCallback();
-                    this.cancelConfirm();
-                };
+
+                if (titleEl) titleEl.innerText = options.title || "確定要執行嗎？";
+                if (msgEl) msgEl.innerText = options.message || "此動作無法復原，請確認是否繼續。";
+                if (extraEl) {
+                    if (options.extraHtml) {
+                        extraEl.innerHTML = options.extraHtml;
+                        extraEl.classList.remove('hidden');
+                    } else {
+                        extraEl.innerHTML = '';
+                        extraEl.classList.add('hidden');
+                    }
+                }
+                if (yesBtn) {
+                    yesBtn.innerText = options.confirmText || "確認";
+                    yesBtn.className = options.confirmBtnClass || "flex-1 px-3 py-2 text-sm bg-red-600 text-white rounded-md hover:bg-red-700 font-medium transition-colors";
+                    yesBtn.onclick = () => {
+                        const cb = this.confirmCallback;
+                        if (cb) cb();
+                        this.cancelConfirm();
+                    };
+                }
                 modal.classList.remove('hidden');
                 void modal.offsetWidth; 
                 modal.classList.remove('opacity-0');
@@ -689,16 +1190,131 @@
                 modal.classList.add('opacity-0');
                 content.classList.remove('scale-100');
                 content.classList.add('scale-95');
-                setTimeout(() => modal.classList.add('hidden'), 200);
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    const extraEl = document.getElementById('confirm-extra');
+                    if (extraEl) {
+                        extraEl.innerHTML = '';
+                        extraEl.classList.add('hidden');
+                    }
+                }, 200);
                 this.confirmCallback = null;
             }
         };
 
+        const previewManager = {
+            currentId: null,
+            open(id) {
+                const snippet = appState.snippets.find(s => s.id === String(id));
+                if (!snippet) return;
+                this.currentId = snippet.id;
+                const modal = document.getElementById('preview-modal');
+                const box = document.getElementById('preview-content-box');
+                const catEl = document.getElementById('preview-category');
+                const titleEl = document.getElementById('preview-title');
+                const contentEl = document.getElementById('preview-content');
+                if (!modal || !box) return;
+
+                if (catEl) {
+                    const isValid = appState.categories.includes(snippet.category);
+                    catEl.innerText = snippet.category;
+                    catEl.className = `inline-block text-[10px] font-medium px-1.5 py-0.5 rounded mb-1 ${isValid ? 'bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300' : 'bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 border border-orange-100 dark:border-orange-800'}`;
+                }
+                if (titleEl) titleEl.innerText = snippet.title;
+                if (contentEl) contentEl.textContent = snippet.content;
+
+                modal.classList.remove('hidden');
+                void modal.offsetWidth;
+                modal.classList.remove('opacity-0');
+                box.classList.remove('scale-95');
+                box.classList.add('scale-100');
+            },
+            close() {
+                const modal = document.getElementById('preview-modal');
+                const box = document.getElementById('preview-content-box');
+                if (!modal || !box) return;
+                modal.classList.add('opacity-0');
+                box.classList.remove('scale-100');
+                box.classList.add('scale-95');
+                setTimeout(() => modal.classList.add('hidden'), 200);
+            },
+            editCurrent() {
+                const id = this.currentId;
+                this.close();
+                if (id) uiManager.openModal(id);
+            },
+            copyCurrent() {
+                if (this.currentId) utils.copyText(this.currentId);
+            }
+        };
+
+        const varPromptManager = {
+            snippet: null,
+            vars: [],
+            open(snippet, vars) {
+                this.snippet = snippet;
+                this.vars = vars;
+                const modal = document.getElementById('var-prompt-modal');
+                const content = document.getElementById('var-prompt-content');
+                const sub = document.getElementById('var-prompt-subtitle');
+                const fields = document.getElementById('var-prompt-fields');
+                if (!modal || !content || !fields) return;
+
+                if (sub) sub.innerText = `即將複製「${snippet.title}」，請填入以下變數：`;
+                fields.innerHTML = '';
+                vars.forEach((v, idx) => {
+                    const safeName = utils.escapeHTML(v.name);
+                    const safeDefault = utils.escapeHTML(v.defaultValue || '');
+                    const wrapper = document.createElement('div');
+                    wrapper.innerHTML = `
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">${safeName}</label>
+                        <input type="text" data-var-idx="${idx}" value="${safeDefault}" placeholder="請輸入 ${safeName}..." class="var-prompt-input w-full px-3 py-1.5 text-sm border border-slate-200 dark:border-slate-600 rounded-md focus:ring-2 focus:ring-indigo-500 outline-none dark:bg-slate-700 dark:text-white">
+                    `;
+                    fields.appendChild(wrapper);
+                });
+
+                modal.classList.remove('hidden');
+                void modal.offsetWidth;
+                modal.classList.remove('opacity-0');
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+                setTimeout(() => fields.querySelector('.var-prompt-input')?.focus(), 50);
+            },
+            close() {
+                const modal = document.getElementById('var-prompt-modal');
+                const content = document.getElementById('var-prompt-content');
+                if (!modal || !content) return;
+                modal.classList.add('opacity-0');
+                content.classList.remove('scale-100');
+                content.classList.add('scale-95');
+                setTimeout(() => modal.classList.add('hidden'), 200);
+                this.snippet = null;
+                this.vars = [];
+            },
+            async submit(e) {
+                e.preventDefault();
+                if (!this.snippet) return;
+                const values = {};
+                document.querySelectorAll('.var-prompt-input').forEach(input => {
+                    const idx = Number(input.dataset.varIdx);
+                    const v = this.vars[idx];
+                    if (v) values[v.name] = input.value;
+                });
+                const snippet = this.snippet;
+                this.close();
+                await utils.finishCopy(snippet, values);
+            }
+        };
+
         const settingsManager = {
-            tempCategories: [],
+            tempCategoryItems: [],
+            pendingTransfers: {},
+            editingIndex: null,
             draggedIdx: null,
             open() {
-                this.tempCategories = [...appState.categories];
+                this.tempCategoryItems = appState.categories.map(cat => ({ original: cat, name: cat }));
+                this.pendingTransfers = {};
+                this.editingIndex = null;
                 this.renderList();
                 const input = document.getElementById('new-category-input');
                 if(input) input.value = "";
@@ -713,6 +1329,7 @@
                 content.classList.add('scale-100');
             },
             close() {
+                this.editingIndex = null;
                 const modal = document.getElementById('settings-modal');
                 const content = document.getElementById('settings-content');
                 if(!modal || !content) return;
@@ -725,94 +1342,269 @@
                 const container = document.getElementById('settings-category-list');
                 if(!container) return;
                 container.innerHTML = '';
-                if(this.tempCategories.length === 0) {
+                if(this.tempCategoryItems.length === 0) {
                     container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">目前沒有自訂分類，請在上方新增</p>';
                     return;
                 }
-                this.tempCategories.forEach((cat, index) => {
+                this.tempCategoryItems.forEach((item, index) => {
+                    const isEditing = this.editingIndex === index;
                     const div = document.createElement('div');
-                    div.className = "flex justify-between items-center py-1.5 px-2 bg-white dark:bg-slate-700 hover:bg-slate-50 dark:hover:bg-slate-600 border border-transparent hover:border-slate-200 dark:hover:border-slate-500 rounded-lg group transition-colors cursor-move";
-                    div.draggable = true;
-                    
-                    div.addEventListener('dragstart', (e) => {
-                        this.draggedIdx = index;
-                        e.dataTransfer.effectAllowed = 'move';
-                        setTimeout(() => div.classList.add('opacity-50'), 0);
-                    });
-                    div.addEventListener('dragover', (e) => {
-                        e.preventDefault();
-                        if (index !== this.draggedIdx) div.classList.add('drag-over');
-                    });
-                    div.addEventListener('dragleave', () => div.classList.remove('drag-over'));
-                    div.addEventListener('drop', (e) => {
-                        e.preventDefault();
-                        div.classList.remove('drag-over');
-                        if (this.draggedIdx !== null && this.draggedIdx !== index) {
-                            const movedItem = this.tempCategories.splice(this.draggedIdx, 1)[0];
-                            this.tempCategories.splice(index, 0, movedItem);
-                            this.renderList();
-                        }
-                    });
-                    div.addEventListener('dragend', () => {
-                        this.draggedIdx = null;
-                        div.classList.remove('opacity-50');
-                    });
+                    div.className = `flex justify-between items-center gap-2 py-1.5 px-2 bg-white dark:bg-slate-700 hover:bg-slate-50 dark:hover:bg-slate-600 border ${isEditing ? 'border-indigo-400 dark:border-indigo-500' : 'border-transparent hover:border-slate-200 dark:hover:border-slate-500'} rounded-lg group transition-colors ${isEditing ? '' : 'cursor-move'}`;
+                    div.draggable = !isEditing;
 
-                    div.innerHTML = `
-                        <span class="text-sm text-slate-700 dark:text-slate-200 font-medium flex items-center gap-2"><i class="ph ph-dots-six-vertical text-slate-400"></i> ${utils.escapeHTML(cat)}</span>
-                        <div class="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <button onclick="settingsManager.removeCategory(${index})" class="text-slate-400 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 p-1 rounded transition-colors" title="刪除分類">
-                                <i class="ph ph-trash text-base"></i>
-                            </button>
-                        </div>
-                    `;
+                    if (!isEditing) {
+                        div.addEventListener('dragstart', (e) => {
+                            if (this.editingIndex !== null) {
+                                e.preventDefault();
+                                return;
+                            }
+                            this.draggedIdx = index;
+                            e.dataTransfer.effectAllowed = 'move';
+                            setTimeout(() => div.classList.add('opacity-50'), 0);
+                        });
+                        div.addEventListener('dragover', (e) => {
+                            e.preventDefault();
+                            if (this.draggedIdx !== null && index !== this.draggedIdx) div.classList.add('drag-over');
+                        });
+                        div.addEventListener('dragleave', () => div.classList.remove('drag-over'));
+                        div.addEventListener('drop', (e) => {
+                            e.preventDefault();
+                            div.classList.remove('drag-over');
+                            if (this.draggedIdx !== null && this.draggedIdx !== index) {
+                                const movedItem = this.tempCategoryItems.splice(this.draggedIdx, 1)[0];
+                                this.tempCategoryItems.splice(index, 0, movedItem);
+                                this.renderList();
+                            }
+                        });
+                        div.addEventListener('dragend', () => {
+                            this.draggedIdx = null;
+                            div.classList.remove('opacity-50');
+                        });
+
+                        div.innerHTML = `
+                            <span ondblclick="settingsManager.startEdit(${index})" class="text-sm text-slate-700 dark:text-slate-200 font-medium flex items-center gap-2 min-w-0 flex-grow truncate" title="雙擊或點擊右側編輯按鈕修改名稱"><i class="ph ph-dots-six-vertical text-slate-400 shrink-0"></i><span class="truncate">${utils.escapeHTML(item.name)}</span></span>
+                            <div class="flex items-center gap-0.5 shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                                <button type="button" onclick="settingsManager.startEdit(${index})" class="text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 p-1 rounded transition-colors" title="修改分類名稱">
+                                    <i class="ph ph-pencil-simple text-base"></i>
+                                </button>
+                                <button type="button" onclick="settingsManager.removeCategory(${index})" class="text-slate-400 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 p-1 rounded transition-colors" title="刪除分類">
+                                    <i class="ph ph-trash text-base"></i>
+                                </button>
+                            </div>
+                        `;
+                    } else {
+                        div.innerHTML = `
+                            <input type="text" id="edit-category-input" value="${utils.escapeHTML(item.name)}" class="flex-grow min-w-0 px-2 py-1 text-sm border border-indigo-300 dark:border-indigo-500 rounded focus:ring-2 focus:ring-indigo-500 outline-none bg-white dark:bg-slate-800 dark:text-white" />
+                            <div class="flex items-center gap-0.5 shrink-0">
+                                <button type="button" onclick="settingsManager.confirmEdit(${index})" class="text-green-600 hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-900/30 p-1 rounded transition-colors" title="確認修改">
+                                    <i class="ph ph-check text-base"></i>
+                                </button>
+                                <button type="button" onclick="settingsManager.cancelEdit()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-600 p-1 rounded transition-colors" title="取消">
+                                    <i class="ph ph-x text-base"></i>
+                                </button>
+                            </div>
+                        `;
+                    }
                     container.appendChild(div);
                 });
+
+                if (this.editingIndex !== null) {
+                    const editInput = document.getElementById('edit-category-input');
+                    if (editInput) {
+                        editInput.focus();
+                        editInput.select();
+                        editInput.addEventListener('keydown', (e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                this.confirmEdit(this.editingIndex);
+                            } else if (e.key === 'Escape') {
+                                e.preventDefault();
+                                this.cancelEdit();
+                            }
+                        });
+                    }
+                }
+            },
+            startEdit(index) {
+                this.editingIndex = index;
+                this.renderList();
+            },
+            cancelEdit() {
+                this.editingIndex = null;
+                this.renderList();
+            },
+            confirmEdit(index) {
+                const editInput = document.getElementById('edit-category-input');
+                if (!editInput || !this.tempCategoryItems[index]) return false;
+                const newName = editInput.value.trim();
+                const currentName = this.tempCategoryItems[index].name;
+                if (!newName) {
+                    uiManager.showToast("分類名稱不可空白！", true);
+                    editInput.focus();
+                    return false;
+                }
+                if (newName === CONFIG.DEFAULT_CATEGORY) {
+                    uiManager.showToast("不可使用系統保留名稱！", true);
+                    editInput.focus();
+                    return false;
+                }
+                if (newName === currentName) {
+                    this.editingIndex = null;
+                    this.renderList();
+                    return true;
+                }
+                const duplicated = this.tempCategoryItems.some((item, i) => i !== index && item.name === newName);
+                if (duplicated) {
+                    uiManager.showToast("分類已存在！", true);
+                    editInput.focus();
+                    return false;
+                }
+                this.tempCategoryItems[index].name = newName;
+                this.editingIndex = null;
+                this.renderList();
+                return true;
             },
             addCategory() {
                 const input = document.getElementById('new-category-input');
                 if(!input) return;
                 const val = input.value.trim();
-                if (val && !this.tempCategories.includes(val)) {
-                    this.tempCategories.push(val);
+                if (!val) return;
+                if (val === CONFIG.DEFAULT_CATEGORY) {
+                    uiManager.showToast("不可使用系統保留名稱！", true);
+                    return;
+                }
+                if (!this.tempCategoryItems.some(item => item.name === val)) {
+                    this.tempCategoryItems.push({ original: null, name: val });
                     input.value = "";
                     this.renderList();
-                } else if(this.tempCategories.includes(val)) {
+                } else {
                     uiManager.showToast("分類已存在！", true);
                 }
             },
             removeCategory(index) {
-                this.tempCategories.splice(index, 1);
-                this.renderList();
+                const item = this.tempCategoryItems[index];
+                if (!item) return;
+                const matchNames = new Set([item.name]);
+                if (item.original) matchNames.add(item.original);
+
+                // 也計入先前被轉移到此分類的筆數
+                const count = appState.snippets.filter(s => {
+                    if (matchNames.has(s.category)) return true;
+                    const tr = this.pendingTransfers[s.category];
+                    return tr && matchNames.has(tr);
+                }).length;
+
+                if (count === 0) {
+                    this.editingIndex = null;
+                    this.tempCategoryItems.splice(index, 1);
+                    this.renderList();
+                    return;
+                }
+
+                const otherCats = this.tempCategoryItems.filter((_, i) => i !== index);
+                const optionsHtml = otherCats
+                    .map(c => `<option value="${utils.escapeHTML(c.name)}">轉移至：${utils.escapeHTML(c.name)}</option>`)
+                    .join('');
+                const extraHtml = `
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">底下字串處理方式</label>
+                    <select id="delete-cat-transfer-select" class="w-full px-2.5 py-1.5 text-xs border border-slate-200 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">不轉移（標記為橘色已廢棄標籤）</option>
+                        ${optionsHtml}
+                    </select>
+                `;
+
+                dialogManager.openConfirm(() => {
+                    const targetCat = document.getElementById('delete-cat-transfer-select')?.value || "";
+                    if (targetCat) {
+                        if (item.original) this.pendingTransfers[item.original] = targetCat;
+                        this.pendingTransfers[item.name] = targetCat;
+                    }
+                    this.editingIndex = null;
+                    this.tempCategoryItems.splice(index, 1);
+                    this.renderList();
+                }, {
+                    title: `刪除「${item.name}」分類？`,
+                    message: `此分類底下仍有 ${count} 筆字串，確定刪除嗎？`,
+                    confirmText: "確定刪除",
+                    extraHtml
+                });
             },
-            async save() {
-                if(this.tempCategories.length === 0) {
+            save() {
+                if (this.editingIndex !== null) {
+                    if (!this.confirmEdit(this.editingIndex)) return;
+                }
+                if(this.tempCategoryItems.length === 0) {
                     uiManager.showToast("至少需要一個分類！", true);
                     return;
                 }
-                appState.categories = [...this.tempCategories];
-                if(!appState.categories.includes(appState.currentCategory)) {
+
+                const renameMap = {};
+                this.tempCategoryItems.forEach(item => {
+                    if (item.original && item.original !== item.name) {
+                        renameMap[item.original] = item.name;
+                    }
+                });
+
+                const resolveTarget = (cat) => {
+                    let cur = cat;
+                    const seen = new Set();
+                    while (cur && !seen.has(cur)) {
+                        seen.add(cur);
+                        if (Object.prototype.hasOwnProperty.call(this.pendingTransfers, cur)) {
+                            cur = this.pendingTransfers[cur];
+                        } else if (Object.prototype.hasOwnProperty.call(renameMap, cur)) {
+                            cur = renameMap[cur];
+                        } else {
+                            break;
+                        }
+                    }
+                    return cur;
+                };
+
+                appState.categories = this.tempCategoryItems.map(item => item.name);
+
+                const nextCurrent = resolveTarget(appState.currentCategory);
+                if (nextCurrent !== appState.currentCategory && appState.categories.includes(nextCurrent)) {
+                    appState.currentCategory = nextCurrent;
+                } else if (appState.currentCategory !== CONFIG.DEFAULT_CATEGORY && !appState.categories.includes(appState.currentCategory)) {
                     appState.currentCategory = CONFIG.DEFAULT_CATEGORY;
                 }
-                
+
+                const updatedSnippets = [];
+                appState.snippets.forEach(snippet => {
+                    const target = resolveTarget(snippet.category);
+                    if (target !== snippet.category) {
+                        snippet.category = target;
+                        updatedSnippets.push({ ...snippet });
+                    }
+                });
+
+                this.pendingTransfers = {};
                 this.close();
                 uiManager.renderWithTransition();
-                
-                uiManager.showStatus("正在儲存分類設定...", true);
-                await dataService.saveCategories();
-                uiManager.hideStatus();
                 uiManager.showToast("分類設定已更新！");
+                dataService.saveCategories(updatedSnippets);
             }
         };
 
         const uiManager = {
+            DRAFT_KEY: 'snippet_manager_draft',
+            draftTimer: null,
+            modalInitialState: null,
+            pendingDraft: null,
+
+            async onAuthenticated() {
+                await dataService.fetchSnippets(() => this.render());
+                this.render();
+            },
+
             async init() {
-                authManager.init(); 
+                const isAuthed = authManager.init();
                 darkModeManager.init();
 
                 const form = document.getElementById('snippet-form');
                 if(form) {
-                    form.addEventListener('submit', async (e) => {
+                    form.addEventListener('submit', (e) => {
                         e.preventDefault();
                         const snippetData = {
                             id: document.getElementById('form-id')?.value,
@@ -820,11 +1612,72 @@
                             title: document.getElementById('form-title')?.value.trim(),
                             content: document.getElementById('form-content')?.value.trim()
                         };
+                        this.clearDraft();
+                        this.modalInitialState = null;
                         uiManager.closeModal();
-                        await dataService.saveSnippet(snippetData);
+                        dataService.saveSnippet(snippetData);
                         uiManager.renderWithTransition();
+                        uiManager.showToast("已儲存！");
                     });
                 }
+
+                ['form-category', 'form-title', 'form-content'].forEach(fieldId => {
+                    const el = document.getElementById(fieldId);
+                    if (el) {
+                        const evtName = el.tagName === 'SELECT' ? 'change' : 'input';
+                        el.addEventListener(evtName, () => this.scheduleDraftSave());
+                    }
+                });
+
+                const newCatInput = document.getElementById('new-category-input');
+                if (newCatInput) {
+                    newCatInput.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            settingsManager.addCategory();
+                        }
+                    });
+                }
+
+                const titleTooltip = document.getElementById('title-tooltip');
+                const hideTitleTooltip = () => {
+                    if (titleTooltip) titleTooltip.classList.add('hidden');
+                };
+                document.addEventListener('mouseover', (e) => {
+                    if (!titleTooltip) return;
+                    const titleEl = e.target.closest?.('.snippet-title');
+                    if (!titleEl) return;
+                    if (titleEl.scrollHeight <= titleEl.clientHeight + 1) {
+                        hideTitleTooltip();
+                        return;
+                    }
+                    titleTooltip.textContent = titleEl.dataset.fullTitle || titleEl.textContent;
+                    titleTooltip.classList.remove('hidden');
+                    const rect = titleEl.getBoundingClientRect();
+                    const tipRect = titleTooltip.getBoundingClientRect();
+                    const margin = 8;
+                    let left = rect.left;
+                    if (left + tipRect.width > window.innerWidth - margin) {
+                        left = Math.max(margin, window.innerWidth - tipRect.width - margin);
+                    }
+                    let top = rect.top - tipRect.height - 6;
+                    if (top < margin) {
+                        top = Math.min(window.innerHeight - tipRect.height - margin, rect.bottom + 6);
+                    }
+                    titleTooltip.style.left = `${left}px`;
+                    titleTooltip.style.top = `${top}px`;
+                });
+                document.addEventListener('mouseout', (e) => {
+                    if (e.target.closest?.('.snippet-title')) hideTitleTooltip();
+                });
+                window.addEventListener('scroll', hideTitleTooltip, { passive: true });
+
+                window.addEventListener('beforeunload', (e) => {
+                    if (dataService.pendingSyncCount > 0) {
+                        e.preventDefault();
+                        e.returnValue = '';
+                    }
+                });
 
                 let searchTimeout;
                 const searchInput = document.getElementById('search-input');
@@ -842,8 +1695,13 @@
                 if(!dataService.isUsingGoogleSheets()) {
                     setTimeout(() => this.showToast("目前為 LocalStorage 預覽模式"), 500);
                 }
-                await dataService.fetchSnippets();
-                this.render();
+
+                if (isAuthed) {
+                    await this.onAuthenticated();
+                } else {
+                    this.render();
+                    setTimeout(() => document.getElementById('login-password')?.focus(), 100);
+                }
             },
 
             toggleDropdown(id) {
@@ -867,12 +1725,13 @@
             },
 
             toggleFavorite(id) {
-                if (appState.favorites.includes(id)) {
-                    appState.favorites = appState.favorites.filter(favId => favId !== id);
+                const targetId = String(id);
+                if (appState.favorites.includes(targetId)) {
+                    appState.favorites = appState.favorites.filter(favId => favId !== targetId);
                 } else {
-                    appState.favorites.push(id);
+                    appState.favorites.push(targetId);
                 }
-                localStorage.setItem('snippet_manager_favorites', JSON.stringify(appState.favorites));
+                dataService.savePrefs("同步置頂狀態中...");
                 this.renderSnippetsWithTransition(); 
             },
 
@@ -901,14 +1760,22 @@
                 const nav = document.getElementById('category-nav');
                 if(!nav) return;
                 nav.innerHTML = '';
+
+                const countMap = {};
+                appState.snippets.forEach(s => {
+                    countMap[s.category] = (countMap[s.category] || 0) + 1;
+                });
                 
                 const allNavs = [CONFIG.DEFAULT_CATEGORY, ...appState.categories];
                 
                 allNavs.forEach(category => {
                     const isActive = category === appState.currentCategory;
+                    const count = category === CONFIG.DEFAULT_CATEGORY
+                        ? appState.snippets.length
+                        : (countMap[category] || 0);
                     const btn = document.createElement('button');
-                    btn.className = `text-left px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap w-full flex justify-between items-center ${isActive ? 'bg-indigo-50 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
-                    btn.innerText = category;
+                    btn.className = `text-left px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap w-full flex justify-between items-center gap-1.5 ${isActive ? 'bg-indigo-50 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
+                    btn.innerHTML = `<span class="truncate">${utils.escapeHTML(category)}</span><span class="text-[10px] px-1.5 py-0.5 rounded-full shrink-0 ${isActive ? 'bg-indigo-100 dark:bg-indigo-800/70 text-indigo-700 dark:text-indigo-200' : 'bg-slate-100 dark:bg-slate-700/80 text-slate-500 dark:text-slate-400'}">${count}</span>`;
                     btn.onclick = () => {
                         appState.currentCategory = category;
                         appState.searchQuery = "";
@@ -927,14 +1794,33 @@
                     : appState.snippets.filter(s => s.category === appState.currentCategory);
 
                 if (appState.searchQuery) {
+                    const q = appState.searchQuery;
                     filtered = filtered.filter(s => 
-                        s.title.toLowerCase().includes(appState.searchQuery) || 
-                        s.content.toLowerCase().includes(appState.searchQuery)
+                        String(s.title).toLowerCase().includes(q) || 
+                        String(s.content).toLowerCase().includes(q) ||
+                        String(s.category).toLowerCase().includes(q)
                     );
                 }
+
+                const orderIndexMap = new Map();
+                appState.customOrder.forEach((id, idx) => orderIndexMap.set(String(id), idx));
+
+                const sortGroup = (arr) => {
+                    const reversed = [...arr].reverse();
+                    if (orderIndexMap.size === 0) return reversed;
+                    const unordered = [];
+                    const ordered = [];
+                    reversed.forEach(s => {
+                        if (orderIndexMap.has(s.id)) ordered.push(s);
+                        else unordered.push(s);
+                    });
+                    ordered.sort((a, b) => orderIndexMap.get(a.id) - orderIndexMap.get(b.id));
+                    return [...unordered, ...ordered];
+                };
+
                 const favoriteSnippets = filtered.filter(s => appState.favorites.includes(s.id));
                 const regularSnippets = filtered.filter(s => !appState.favorites.includes(s.id));
-                return [...favoriteSnippets.reverse(), ...regularSnippets.reverse()];
+                return [...sortGroup(favoriteSnippets), ...sortGroup(regularSnippets)];
             },
 
             renderSnippets() {
@@ -951,7 +1837,7 @@
                     container.classList.add('hidden');
                     if (emptyStateText) emptyStateText.innerText = appState.searchQuery ? "找不到符合的搜尋結果" : "此分類目前沒有字串";
                     if (emptyState) emptyState.classList.remove('hidden');
-                    paginationManager.updateControls();
+                    paginationManager.updateControls(0);
                     return;
                 }
 
@@ -963,6 +1849,7 @@
                 const pagedSnippets = sortedSnippets.slice(startIndex, endIndex);
 
                 let dragSourceId = null;
+                const fragment = document.createDocumentFragment();
 
                 pagedSnippets.forEach(snippet => {
                     const card = document.createElement('div');
@@ -973,12 +1860,17 @@
                     
                     if(appState.isBatchMode) {
                         card.onclick = (e) => {
-                            if(e.target.tagName !== 'BUTTON' && e.target.tagName !== 'I') {
+                            if(!e.target.closest('button')) {
                                 batchManager.toggleSelect(snippet.id);
                                 this.renderSnippets(); 
                             }
                         };
                     } else {
+                        card.onclick = (e) => {
+                            if (!e.target.closest('button, input, a')) {
+                                previewManager.open(snippet.id);
+                            }
+                        };
                         card.draggable = true;
                         card.addEventListener('dragstart', (e) => {
                             dragSourceId = snippet.id;
@@ -994,14 +1886,24 @@
                             e.preventDefault();
                             card.classList.remove('drag-over');
                             if (dragSourceId && dragSourceId !== snippet.id) {
-                                const arr = appState.snippets;
-                                const idx1 = arr.findIndex(s => s.id === dragSourceId);
-                                const idx2 = arr.findIndex(s => s.id === snippet.id);
-                                if(idx1 > -1 && idx2 > -1) {
-                                    const temp = arr[idx1];
-                                    arr.splice(idx1, 1);
-                                    arr.splice(idx2, 0, temp);
-                                    localStorage.setItem('snippet_manager_data', JSON.stringify(arr));
+                                // 先同步完整的目前顯示順序到 appState.customOrder
+                                const fullOrder = [];
+                                const orderIdxMap = new Map();
+                                appState.customOrder.forEach((id, i) => orderIdxMap.set(String(id), i));
+                                const rev = [...appState.snippets].reverse();
+                                const unordered = rev.filter(s => !orderIdxMap.has(s.id)).map(s => s.id);
+                                const ordered = rev.filter(s => orderIdxMap.has(s.id))
+                                    .sort((a, b) => orderIdxMap.get(a.id) - orderIdxMap.get(b.id))
+                                    .map(s => s.id);
+                                fullOrder.push(...unordered, ...ordered);
+
+                                const fromIdx = fullOrder.indexOf(dragSourceId);
+                                const toIdx = fullOrder.indexOf(snippet.id);
+                                if (fromIdx > -1 && toIdx > -1) {
+                                    const [moved] = fullOrder.splice(fromIdx, 1);
+                                    fullOrder.splice(toIdx, 0, moved);
+                                    appState.customOrder = fullOrder;
+                                    dataService.savePrefs("同步排序中...");
                                     this.renderSnippetsWithTransition();
                                 }
                             }
@@ -1009,14 +1911,24 @@
                         card.addEventListener('dragend', () => card.classList.remove('opacity-50'));
                     }
                     
+                    const safeTitle = utils.escapeHTML(snippet.title);
+                    const safeCategory = utils.escapeHTML(snippet.category);
                     const safeDisplayContent = utils.escapeHTML(snippet.content);
                     
                     // 修改：改為傳遞 snippet.id 進行複製，防止引號跳脫引發語法錯誤
-                    const headerTools = appState.isBatchMode 
-                        ? `<input type="checkbox" ${isSelected ? 'checked' : ''} class="w-4 h-4 text-indigo-600 rounded border-slate-300 pointer-events-none mt-0.5">`
+                    const rowTools = appState.isBatchMode 
+                        ? `<input type="checkbox" ${isSelected ? 'checked' : ''} class="w-4 h-4 text-indigo-600 rounded border-slate-300 pointer-events-none">`
                         : `
-                        <div class="flex items-center gap-1 shrink-0">
-                            <button onclick="uiManager.toggleFavorite('${snippet.id}')" class="text-slate-400 dark:text-slate-500 hover:text-red-500 rounded flex items-center justify-center transition-colors px-1 h-full" title="${isFavorite ? '取消置頂' : '置頂卡片'}">
+                        <div class="flex items-center gap-0.5 shrink-0">
+                            <div class="flex gap-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                                <button onclick="uiManager.openModal('${snippet.id}')" class="p-1 text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded transition-colors" title="編輯">
+                                    <i class="ph ph-pencil-simple text-sm"></i>
+                                </button>
+                                <button onclick="dialogManager.openConfirm(() => dataService.deleteSnippet('${snippet.id}'))" class="p-1 text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded transition-colors" title="刪除">
+                                    <i class="ph ph-trash text-sm"></i>
+                                </button>
+                            </div>
+                            <button onclick="uiManager.toggleFavorite('${snippet.id}')" class="text-slate-400 dark:text-slate-500 hover:text-red-500 rounded flex items-center justify-center transition-colors p-1" title="${isFavorite ? '取消置頂' : '置頂卡片'}">
                                 <i class="${isFavorite ? 'ph-fill text-red-500' : 'ph hover:ph-fill'} ph-heart text-base"></i>
                             </button>
                             <button onclick="utils.copyText('${snippet.id}')" class="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600 dark:hover:bg-indigo-700 hover:text-white rounded flex items-center gap-1 px-1.5 py-1 transition-colors border border-indigo-100 dark:border-indigo-800" title="複製內容">
@@ -1026,31 +1938,113 @@
                         `;
 
                     card.innerHTML = `
-                        <div class="flex justify-between items-start mb-1.5 gap-2">
-                            <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm leading-snug truncate flex-grow" title="${snippet.title}">${snippet.title}</h3>
-                            ${headerTools}
-                        </div>
-                        <div class="flex items-center justify-between mb-2 min-h-[20px]">
-                            <span class="text-[10px] font-medium px-1.5 py-0.5 ${appState.categories.includes(snippet.category) ? 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300' : 'bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 border border-orange-100 dark:border-orange-800'} rounded truncate max-w-[65%] leading-none">${snippet.category}</span>
-                            ${!appState.isBatchMode ? `
-                            <div class="flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <button onclick="uiManager.openModal('${snippet.id}')" class="p-1 text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded transition-colors" title="編輯">
-                                    <i class="ph ph-pencil-simple text-sm"></i>
-                                </button>
-                                <button onclick="dialogManager.openConfirm(() => dataService.deleteSnippet('${snippet.id}'))" class="p-1 text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded transition-colors" title="刪除">
-                                    <i class="ph ph-trash text-sm"></i>
-                                </button>
-                            </div>` : ''}
+                        <h3 class="snippet-title font-bold text-slate-800 dark:text-slate-100 text-sm leading-snug line-clamp-2 break-words min-h-[2.45rem] mb-1.5" title="${safeTitle}" data-full-title="${safeTitle}">${safeTitle}</h3>
+                        <div class="flex items-center justify-between gap-2 mb-2 min-h-[24px]">
+                            <span class="text-[10px] font-medium px-1.5 py-0.5 ${appState.categories.includes(snippet.category) ? 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300' : 'bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 border border-orange-100 dark:border-orange-800'} rounded min-w-0 truncate leading-none" title="${safeCategory}">${safeCategory}</span>
+                            ${rowTools}
                         </div>
                         <div class="bg-slate-50 dark:bg-slate-900/50 p-2 rounded border border-slate-100 dark:border-slate-700 mt-auto">
                             <pre class="text-xs text-slate-500 dark:text-slate-400 font-mono whitespace-pre-wrap line-clamp-2 break-words m-0 leading-relaxed">${safeDisplayContent}</pre>
                         </div>
                     `;
-                    container.appendChild(card);
+                    fragment.appendChild(card);
                 });
 
+                container.appendChild(fragment);
+
                 // 更新分頁控制按鈕
-                paginationManager.updateControls();
+                paginationManager.updateControls(sortedSnippets.length);
+            },
+
+            getFormState() {
+                return {
+                    id: document.getElementById('form-id')?.value || "",
+                    category: document.getElementById('form-category')?.value || "",
+                    title: document.getElementById('form-title')?.value || "",
+                    content: document.getElementById('form-content')?.value || ""
+                };
+            },
+
+            isModalDirty() {
+                if (!this.modalInitialState) return false;
+                const cur = this.getFormState();
+                return cur.category !== this.modalInitialState.category ||
+                    cur.title !== this.modalInitialState.title ||
+                    cur.content !== this.modalInitialState.content;
+            },
+
+            scheduleDraftSave() {
+                clearTimeout(this.draftTimer);
+                this.draftTimer = setTimeout(() => {
+                    if (!this.modalInitialState) return;
+                    if (this.isModalDirty()) {
+                        try {
+                            localStorage.setItem(this.DRAFT_KEY, JSON.stringify({
+                                ...this.getFormState(),
+                                savedAt: Date.now()
+                            }));
+                        } catch (e) {}
+                    } else {
+                        this.clearDraft();
+                    }
+                }, 300);
+            },
+
+            loadDraft() {
+                try {
+                    const raw = localStorage.getItem(this.DRAFT_KEY);
+                    return raw ? JSON.parse(raw) : null;
+                } catch (e) {
+                    return null;
+                }
+            },
+
+            clearDraft() {
+                clearTimeout(this.draftTimer);
+                this.pendingDraft = null;
+                localStorage.removeItem(this.DRAFT_KEY);
+                document.getElementById('draft-banner')?.classList.add('hidden');
+            },
+
+            restoreDraft() {
+                if (!this.pendingDraft) return;
+                const catEl = document.getElementById('form-category');
+                const titleEl = document.getElementById('form-title');
+                const contentEl = document.getElementById('form-content');
+                if (catEl && this.pendingDraft.category) {
+                    if (![...catEl.options].some(o => o.value === this.pendingDraft.category)) {
+                        const opt = document.createElement('option');
+                        opt.value = this.pendingDraft.category;
+                        opt.innerText = this.pendingDraft.category + " (已廢棄)";
+                        catEl.appendChild(opt);
+                    }
+                    catEl.value = this.pendingDraft.category;
+                }
+                if (titleEl) titleEl.value = this.pendingDraft.title || "";
+                if (contentEl) contentEl.value = this.pendingDraft.content || "";
+                document.getElementById('draft-banner')?.classList.add('hidden');
+                this.pendingDraft = null;
+                uiManager.showToast("已還原草稿內容");
+            },
+
+            discardDraft() {
+                this.clearDraft();
+                uiManager.showToast("已捨棄草稿");
+            },
+
+            requestCloseModal() {
+                if (this.isModalDirty()) {
+                    dialogManager.openConfirm(() => {
+                        this.closeModal();
+                    }, {
+                        title: "確定要關閉嗎？",
+                        message: "您尚有未儲存的變更（系統已自動暫存草稿，下次開啟同筆項目可選擇還原）。",
+                        confirmText: "關閉視窗",
+                        confirmBtnClass: "flex-1 px-3 py-2 text-sm bg-amber-600 text-white rounded-md hover:bg-amber-700 font-medium transition-colors"
+                    });
+                    return;
+                }
+                this.closeModal();
             },
 
             openModal(id = null) {
@@ -1058,6 +2052,7 @@
                 const content = document.getElementById('modal-content');
                 const title = document.getElementById('modal-title');
                 const selectEl = document.getElementById('form-category');
+                const draftBanner = document.getElementById('draft-banner');
                 
                 if(!modal || !content || !selectEl) return;
                 
@@ -1071,6 +2066,7 @@
 
                 if (id) {
                     const snippet = appState.snippets.find(s => s.id === id);
+                    if (!snippet) return;
                     const formIdEl = document.getElementById('form-id');
                     if(formIdEl) formIdEl.value = snippet.id;
                     
@@ -1092,8 +2088,27 @@
                     if(form) form.reset();
                     const formIdEl = document.getElementById('form-id');
                     if(formIdEl) formIdEl.value = "";
-                    selectEl.value = appState.currentCategory !== CONFIG.DEFAULT_CATEGORY ? appState.currentCategory : appState.categories[0];
+                    const defaultCat = appState.currentCategory !== CONFIG.DEFAULT_CATEGORY ? appState.currentCategory : (appState.categories[0] || "");
+                    if (defaultCat) selectEl.value = defaultCat;
                     if(title) title.innerText = "新增字串";
+                }
+
+                this.modalInitialState = this.getFormState();
+
+                // 檢查是否有符合目前 id 的未儲存草稿
+                const draft = this.loadDraft();
+                const currentId = this.modalInitialState.id;
+                const draftDiffers = draft &&
+                    String(draft.id || "") === String(currentId) &&
+                    (draft.category !== this.modalInitialState.category ||
+                     draft.title !== this.modalInitialState.title ||
+                     draft.content !== this.modalInitialState.content);
+                if (draftDiffers && draftBanner) {
+                    this.pendingDraft = draft;
+                    draftBanner.classList.remove('hidden');
+                } else if (draftBanner) {
+                    this.pendingDraft = null;
+                    draftBanner.classList.add('hidden');
                 }
 
                 modal.classList.remove('hidden');
@@ -1110,17 +2125,21 @@
                 modal.classList.add('opacity-0');
                 content.classList.remove('scale-100');
                 content.classList.add('scale-95');
+                this.modalInitialState = null;
                 setTimeout(() => modal.classList.add('hidden'), 200);
             },
 
-            showStatus(text, isSpinner = false, isError = false) {
+            showStatus(text, isSpinner = false, isError = false, isSuccess = false) {
                 const msg = document.getElementById('status-message');
                 if(!msg) return;
                 const textEl = msg.querySelector('#status-text');
                 const iconEl = msg.querySelector('i');
                 if(textEl) textEl.innerText = text;
-                if(iconEl) iconEl.className = isSpinner ? 'ph ph-spinner animate-spin text-sm' : (isError ? 'ph ph-warning-circle text-sm' : 'ph ph-info text-sm');
-                msg.className = `ml-2 px-2 py-1 rounded-md text-xs flex items-center gap-1.5 transition-opacity ${isError ? 'bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400' : 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'}`;
+                if(iconEl) iconEl.className = isSpinner ? 'ph ph-spinner animate-spin text-sm' : (isError ? 'ph ph-warning-circle text-sm' : (isSuccess ? 'ph-fill ph-check-circle text-sm' : 'ph ph-info text-sm'));
+                const colorClass = isError
+                    ? 'bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400'
+                    : (isSuccess ? 'bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400' : 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400');
+                msg.className = `ml-2 px-2 py-1 rounded-md text-xs flex items-center gap-1.5 transition-opacity ${colorClass}`;
                 msg.classList.remove('hidden');
             },
             hideStatus() { 
@@ -1141,27 +2160,77 @@
         };
 
         const utils = {
+            BUILTIN_VARS: new Set(['date', 'time', 'datetime', 'clipboard']),
             escapeHTML(str) {
-                return str.replace(/[&<>'"]/g, tag => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[tag] || tag));
+                return String(str ?? '').replace(/[&<>'"]/g, tag => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[tag] || tag));
             },
-            // 修改：改以接收 id 取得資料，避免 HTML inline onclick 中的字串跳脫崩潰
+            formatDateTime(now) {
+                const dateStr = now.toLocaleDateString('zh-TW');
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                const timeStr = `${hh}:${mm}`;
+                return { dateStr, timeStr, dateTimeStr: `${dateStr} ${timeStr}` };
+            },
+            extractCustomVars(content) {
+                const regex = /\{\{([^{}]+)\}\}/g;
+                const seen = new Map();
+                let match;
+                while ((match = regex.exec(content)) !== null) {
+                    const raw = match[1].trim();
+                    if (!raw) continue;
+                    const colonIdx = raw.indexOf(':');
+                    const name = (colonIdx > -1 ? raw.slice(0, colonIdx) : raw).trim();
+                    const defaultValue = colonIdx > -1 ? raw.slice(colonIdx + 1) : '';
+                    if (!name || this.BUILTIN_VARS.has(name)) continue;
+                    if (!seen.has(name)) {
+                        seen.set(name, { name, defaultValue });
+                    } else if (defaultValue && !seen.get(name).defaultValue) {
+                        seen.get(name).defaultValue = defaultValue;
+                    }
+                }
+                return Array.from(seen.values());
+            },
+            // 修改：改以接收 id 取得資料，支援動態內建變數與互動式自訂變數
             async copyText(id) {
-                const snippet = appState.snippets.find(s => s.id === id);
+                const snippet = appState.snippets.find(s => s.id === String(id));
                 if(!snippet) return;
 
-                let text = snippet.content;
-                let title = snippet.title;
+                const customVars = this.extractCustomVars(String(snippet.content));
+                if (customVars.length > 0) {
+                    varPromptManager.open(snippet, customVars);
+                    return;
+                }
+                await this.finishCopy(snippet, {});
+            },
+            async finishCopy(snippet, customValues = {}) {
+                let text = String(snippet.content);
+                const title = snippet.title;
+                const { dateStr, timeStr, dateTimeStr } = this.formatDateTime(new Date());
 
-                // 解析動態變數模板
-                text = text.replace(/\{\{date\}\}/g, new Date().toLocaleDateString('zh-TW'));
+                // 依需要讀取剪貼簿
+                let clipText = null;
                 if (text.includes('{{clipboard}}')) {
                     try {
-                        const clipText = await navigator.clipboard.readText();
-                        text = text.replace(/\{\{clipboard\}\}/g, clipText);
+                        clipText = await navigator.clipboard.readText();
                     } catch (e) {
                         uiManager.showToast("無法讀取剪貼簿以替換變數", true);
                     }
                 }
+
+                // 單次掃描替換所有內建與自訂變數
+                text = text.replace(/\{\{([^{}]+)\}\}/g, (full, rawInner) => {
+                    const raw = rawInner.trim();
+                    if (raw === 'date') return dateStr;
+                    if (raw === 'time') return timeStr;
+                    if (raw === 'datetime') return dateTimeStr;
+                    if (raw === 'clipboard') return clipText !== null ? clipText : full;
+                    const colonIdx = raw.indexOf(':');
+                    const name = (colonIdx > -1 ? raw.slice(0, colonIdx) : raw).trim();
+                    if (Object.prototype.hasOwnProperty.call(customValues, name)) {
+                        return customValues[name];
+                    }
+                    return full;
+                });
 
                 const successMessage = `已複製：${title}`;
                 try {
@@ -1181,6 +2250,45 @@
                 }
             }
         };
+
+        // 全域鍵盤快捷鍵：/ 或 Ctrl/Cmd+K 聚焦搜尋、Esc 依層級關閉視窗
+        document.addEventListener('keydown', (e) => {
+            if (!appState.isAuthenticated) return;
+
+            const isOpen = (id) => {
+                const el = document.getElementById(id);
+                return el && !el.classList.contains('hidden');
+            };
+
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                const search = document.getElementById('search-input');
+                if (search) { search.focus(); search.select(); }
+                return;
+            }
+
+            if (e.key === '/') {
+                const tag = document.activeElement?.tagName;
+                const isEditable = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable;
+                const anyModalOpen = isOpen('snippet-modal') || isOpen('settings-modal') || isOpen('preview-modal') || isOpen('var-prompt-modal') || isOpen('help-modal') || isOpen('confirm-modal');
+                if (!isEditable && !anyModalOpen) {
+                    e.preventDefault();
+                    const search = document.getElementById('search-input');
+                    if (search) { search.focus(); search.select(); }
+                }
+                return;
+            }
+
+            if (e.key === 'Escape') {
+                if (document.activeElement?.id === 'edit-category-input') return;
+                if (isOpen('confirm-modal')) { dialogManager.cancelConfirm(); return; }
+                if (isOpen('var-prompt-modal')) { varPromptManager.close(); return; }
+                if (isOpen('snippet-modal')) { uiManager.requestCloseModal(); return; }
+                if (isOpen('preview-modal')) { previewManager.close(); return; }
+                if (isOpen('help-modal')) { helpManager.close(); return; }
+                if (isOpen('settings-modal')) { settingsManager.close(); return; }
+            }
+        });
 
         document.addEventListener('click', (e) => {
             const container = document.getElementById('settings-dropdown-container');
