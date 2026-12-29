@@ -40,6 +40,7 @@
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
+      border-radius: 0 !important;
     }
     html, body {
       max-width: 100%;
@@ -50,7 +51,7 @@
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    /* 統一欄位防裁切與手機原生表單修復 */
+    /* 瑞士製無圓角輸入框與手機原生表單修復 */
     .clinical-input,
     .clinical-select {
       min-width: 0;
@@ -61,8 +62,13 @@
     .clinical-input:focus,
     .clinical-select:focus {
       outline: none;
-      border-color: #0284c7 !important;
-      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.18);
+      border-color: #0f172a !important;
+      box-shadow: inset 0 0 0 1px #0f172a;
+    }
+    .dark .clinical-input:focus,
+    .dark .clinical-select:focus {
+      border-color: #38bdf8 !important;
+      box-shadow: inset 0 0 0 1px #38bdf8;
     }
     input[type="date"] {
       min-width: 0;
@@ -80,42 +86,72 @@
 
     .clinical-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
     .clinical-scrollbar::-webkit-scrollbar-track { background: transparent; }
-    .clinical-scrollbar::-webkit-scrollbar-thumb { background-color: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
-    .clinical-scrollbar::-webkit-scrollbar-thumb:hover { background-color: rgba(100, 116, 139, 0.55); }
+    .clinical-scrollbar::-webkit-scrollbar-thumb { background-color: rgba(100, 116, 139, 0.45); }
+    .clinical-scrollbar::-webkit-scrollbar-thumb:hover { background-color: rgba(71, 85, 105, 0.75); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    /* 瑞士建築方格細紋背景 */
     .bg-clinical-grid {
-      background-image: radial-gradient(rgba(148, 163, 184, 0.18) 1px, transparent 1px);
-      background-size: 20px 20px;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.11) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.11) 1px, transparent 1px);
+      background-size: 24px 24px;
     }
     .dark .bg-clinical-grid {
-      background-image: radial-gradient(rgba(71, 85, 105, 0.24) 1px, transparent 1px);
+      background-image:
+        linear-gradient(to right, rgba(71, 85, 105, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(71, 85, 105, 0.18) 1px, transparent 1px);
+      background-size: 24px 24px;
     }
     .drop-active {
       border-color: #0284c7 !important;
       background-color: rgba(2, 132, 199, 0.08) !important;
     }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
+      from { opacity: 0; transform: translateY(3px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .animate-fade { animation: fadeIn 0.18s ease-out; }
+    .animate-fade { animation: fadeIn 0.15s ease-out; }
 
-    /* KPI 卡片一致化邊框，切換啟用不位移、不裁切 */
+    /* 瑞士製無圓角卡片與高對比邊框 */
+    .swiss-panel {
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+    }
+    .dark .swiss-panel {
+      border-color: #334155;
+      background-color: #0f172a;
+    }
+    .swiss-modal-card {
+      border: 2px solid #0f172a;
+      box-shadow: 6px 6px 0 rgba(15, 23, 42, 0.18);
+    }
+    .dark .swiss-modal-card {
+      border-color: #475569;
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    /* KPI 卡片：瑞士精密方格 + 頂部狀態色條，切換啟用零位移 */
     .kpi-card {
       position: relative;
-      border-width: 1.5px;
-      border-style: solid;
-      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      border: 1px solid #cbd5e1;
+      border-top-width: 3px;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+    .dark .kpi-card {
+      border-color: #334155;
+    }
+    .kpi-card:hover {
+      border-color: #64748b;
     }
     .kpi-card.kpi-active {
-      border-color: #0284c7 !important;
-      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.16), 0 4px 14px -2px rgba(2, 132, 199, 0.16);
+      border-color: #0f172a !important;
+      box-shadow: inset 0 0 0 1px #0f172a;
     }
     .dark .kpi-card.kpi-active {
       border-color: #38bdf8 !important;
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22), 0 4px 14px -2px rgba(2, 132, 199, 0.25);
+      box-shadow: inset 0 0 0 1px #38bdf8;
     }
 
     /* 專業臨床表格樣式：桌面版高密度清晰格線 */
@@ -143,28 +179,27 @@
       border-bottom-color: #334155;
     }
 
-    /* 手機版藥品卡片：確保四邊框線完整清晰、無裁切 */
+    /* 手機版藥品卡片：瑞士方正格線、四邊框線完整清晰 */
     .mobile-drug-card {
       border: 1px solid #cbd5e1;
       border-left-width: 4px;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
     }
     .dark .mobile-drug-card {
       border-color: #334155;
     }
 
-    /* 設定彈窗分頁籤：明確高對比啟用樣式（無延遲閃爍） */
+    /* 設定彈窗分頁籤：高對比瑞士方塊樣式 */
     .settings-tab.is-active {
-      background-color: #ffffff;
-      color: #0284c7;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+      background-color: #0f172a;
+      color: #ffffff;
     }
     .dark .settings-tab.is-active {
-      background-color: #0f172a;
-      color: #38bdf8;
+      background-color: #0284c7;
+      color: #ffffff;
     }
 
-    /* 手機版進階篩選收合動畫 */
+    /* 手機版進階篩選收合與底部批次列 */
     @media (max-width: 1023px) {
       #advancedToolbarDrawer.mobile-collapsed {
         display: none;
@@ -177,64 +212,14 @@
         z-index: 45;
         margin-top: 0 !important;
         padding: 0.75rem !important;
-        border: 1.5px solid #0284c7 !important;
-        border-radius: 1rem;
-        background: rgba(255, 255, 255, 0.97);
-        backdrop-filter: blur(12px);
-        box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.22);
+        border: 2px solid #0f172a !important;
+        background: #ffffff;
+        box-shadow: 4px 4px 0 rgba(15, 23, 42, 0.22);
       }
       .dark #batchActionBar.mobile-floating {
-        background: rgba(15, 23, 42, 0.96);
+        background: #0f172a;
         border-color: #38bdf8 !important;
       }
-    }
-
-    /* 卡通藥師巡檢載入動畫 */
-    @keyframes pharmBob {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
-    }
-    @keyframes magnifierScan {
-      0%, 100% { transform: translate(0px, 0px) rotate(-6deg); }
-      35% { transform: translate(22px, -6px) rotate(6deg); }
-      70% { transform: translate(42px, 2px) rotate(-3deg); }
-    }
-    @keyframes eyeBlink {
-      0%, 44%, 48%, 100% { transform: scaleY(1); }
-      46% { transform: scaleY(0.1); }
-    }
-    @keyframes expTagPop {
-      0%, 100% { opacity: 0.35; transform: translateY(2px) scale(0.92); }
-      50% { opacity: 1; transform: translateY(-4px) scale(1.06); }
-    }
-    @keyframes pillFloat {
-      0%, 100% { transform: translateY(0px) rotate(-12deg); }
-      50% { transform: translateY(-6px) rotate(8deg); }
-    }
-    @keyframes progressStripe {
-      0% { background-position: 0 0; }
-      100% { background-position: 32px 0; }
-    }
-    .anim-pharm-bob { animation: pharmBob 2.2s ease-in-out infinite; transform-origin: center; }
-    .anim-magnifier { animation: magnifierScan 2.8s ease-in-out infinite; transform-origin: 90px 108px; }
-    .anim-eye-blink { animation: eyeBlink 3.6s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
-    .anim-tag-1 { animation: expTagPop 2.4s ease-in-out infinite; }
-    .anim-tag-2 { animation: expTagPop 2.4s ease-in-out 0.8s infinite; }
-    .anim-tag-3 { animation: expTagPop 2.4s ease-in-out 1.6s infinite; }
-    .anim-pill-float { animation: pillFloat 2.6s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
-    .progress-candy {
-      background-image: linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.28) 25%,
-        transparent 25%,
-        transparent 50%,
-        rgba(255, 255, 255, 0.28) 50%,
-        rgba(255, 255, 255, 0.28) 75%,
-        transparent 75%,
-        transparent
-      );
-      background-size: 32px 32px;
-      animation: progressStripe 0.9s linear infinite;
     }
 
     /* 列印巡檢單 / 匯出 PDF 專用樣式（強制顯示標準表格、直角無圓角、無陰影、清晰表格線） */
@@ -286,39 +271,41 @@
     .print-only, .print-checkbox-col { display: none; }
   </style>
 </head>
-<body class="bg-[#f4f7fb] dark:bg-[#0b1120] min-h-screen text-slate-800 dark:text-slate-100 transition-colors duration-200 antialiased bg-clinical-grid">
+<body class="bg-[#f3f4f6] dark:bg-[#0b1120] min-h-screen text-slate-800 dark:text-slate-100 transition-colors duration-200 antialiased bg-clinical-grid">
 
-  <!-- 頂部導覽列 -->
-  <header class="no-print sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800 shadow-[0_1px_12px_rgba(15,23,42,0.05)]">
-    <div class="max-w-[1520px] mx-auto px-2.5 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2">
+  <!-- 頂部導覽列（瑞士精密無圓角架構） -->
+  <header class="no-print sticky top-0 z-30 bg-white dark:bg-slate-900 border-b-2 border-slate-900 dark:border-slate-600">
+    <div class="max-w-[1520px] mx-auto px-2.5 sm:px-5 min-h-[56px] sm:h-16 py-1.5 sm:py-0 flex items-center justify-between gap-2">
       <!-- 品牌區 -->
       <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-sky-500 to-teal-500 text-white flex items-center justify-center shadow-md shadow-sky-500/20 shrink-0">
+        <div class="w-8 h-8 sm:w-10 sm:h-10 bg-slate-900 dark:bg-sky-600 text-white flex items-center justify-center border border-slate-900 dark:border-sky-500 shrink-0 relative">
           <i data-lucide="calendar-clock" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          <span class="absolute top-0 right-0 w-2 h-2 bg-rose-600"></span>
         </div>
         <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-1.5 min-w-0">
+          <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-wrap">
             <h1 class="text-[14px] sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white truncate">藥品近效期智慧監控系統</h1>
-            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800/60 shrink-0">PHARMACY</span>
+            <span class="inline-flex items-center px-1.5 py-0.5 text-[10px] sm:text-[11px] font-bold tracking-wide bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 shrink-0">製作者 :其仁藥師</span>
+            <span class="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono font-bold tracking-widest uppercase bg-slate-900 dark:bg-slate-700 text-white shrink-0">PHARMACY</span>
           </div>
-          <div id="headerDataStatus" class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate flex items-center gap-1.5">
+          <div id="headerDataStatus" class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate flex items-center gap-1.5 mt-0.5">
             <span>尚未匯入效期資料</span>
           </div>
         </div>
       </div>
 
       <!-- 右側主功能鍵 -->
-      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-        <!-- 雲端同步狀態鍵 (桌面顯示完整膠囊) -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <!-- 雲端同步狀態鍵 (桌面顯示) -->
         <button id="btnCloudSync" type="button" title="Google Sheets 雲端同步"
-          class="hidden sm:inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
-          <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+          class="hidden sm:inline-flex items-center gap-1.5 h-9 px-2.5 text-xs font-semibold border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
+          <span id="cloudStatusDot" class="w-2 h-2 bg-slate-400 shrink-0"></span>
           <span id="cloudStatusText">單機儲存</span>
         </button>
 
         <!-- 匯入 Excel 資料 -->
         <button id="btnOpenImport" type="button"
-          class="inline-flex items-center justify-center gap-1 sm:gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 hover:bg-sky-700 active:scale-[0.98] text-white shadow-sm shadow-sky-600/20 transition cursor-pointer shrink-0">
+          class="inline-flex items-center justify-center gap-1 sm:gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3.5 text-xs sm:text-sm font-bold bg-slate-900 hover:bg-slate-800 dark:bg-sky-600 dark:hover:bg-sky-700 text-white border border-slate-900 dark:border-sky-500 transition cursor-pointer shrink-0">
           <i data-lucide="upload" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
           <span class="sm:hidden">匯入</span>
           <span class="hidden sm:inline">匯入 Excel</span>
@@ -326,50 +313,50 @@
 
         <!-- 進階設定 -->
         <button id="btnOpenSettings" type="button" title="進階設定與排除管理"
-          class="inline-flex items-center justify-center gap-1.5 h-8 w-8 sm:h-9 sm:w-auto sm:px-3 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer relative shrink-0">
+          class="inline-flex items-center justify-center gap-1.5 h-8 w-8 sm:h-9 sm:w-auto sm:px-3 text-xs sm:text-sm font-semibold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition cursor-pointer relative shrink-0">
           <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
           <span class="hidden sm:inline">進階設定</span>
-          <span id="excludedCountBadge" class="hidden -top-1 -right-1 absolute min-w-[16px] h-[16px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center shadow-xs">0</span>
+          <span id="excludedCountBadge" class="hidden -top-1.5 -right-1.5 absolute min-w-[16px] h-[16px] px-1 bg-amber-600 text-white text-[10px] font-mono font-bold flex items-center justify-center">0</span>
         </button>
 
         <!-- 匯出 / 列印下拉 -->
         <div class="relative shrink-0">
           <button id="btnExportMenu" type="button" title="匯出與列印"
-            class="inline-flex items-center justify-center gap-1.5 h-8 w-8 sm:h-9 sm:w-auto sm:px-3 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+            class="inline-flex items-center justify-center gap-1.5 h-8 w-8 sm:h-9 sm:w-auto sm:px-3 text-xs sm:text-sm font-semibold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition cursor-pointer">
             <i data-lucide="download" class="w-4 h-4"></i>
             <span class="hidden md:inline">匯出/列印</span>
           </button>
-          <div id="exportDropdown" class="hidden absolute right-0 mt-2 w-60 max-w-[calc(100vw-1rem)] rounded-2xl bg-white dark:bg-slate-800 shadow-xl border border-slate-200 dark:border-slate-700 py-1.5 z-50 animate-fade">
-            <button id="btnExportCurrentXlsx" class="w-full px-3.5 py-2.5 text-left text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700/70 flex items-center gap-2.5 cursor-pointer">
+          <div id="exportDropdown" class="hidden absolute right-0 mt-1.5 w-60 max-w-[calc(100vw-1rem)] bg-white dark:bg-slate-800 border-2 border-slate-900 dark:border-slate-600 shadow-[4px_4px_0_rgba(15,23,42,0.16)] py-1 z-50 animate-fade">
+            <button id="btnExportCurrentXlsx" class="w-full px-3.5 py-2.5 text-left text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2.5 cursor-pointer">
               <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600 shrink-0"></i> <span>匯出目前篩選結果 (.xlsx)</span>
             </button>
-            <button id="btnExportActionLogsXlsx" class="w-full px-3.5 py-2.5 text-left text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700/70 flex items-center gap-2.5 cursor-pointer">
+            <button id="btnExportActionLogsXlsx" class="w-full px-3.5 py-2.5 text-left text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2.5 cursor-pointer">
               <i data-lucide="clipboard-check" class="w-4 h-4 text-sky-600 shrink-0"></i> <span>匯出完整貼標/下架稽核表 (.xlsx)</span>
             </button>
-            <button id="btnPrintChecklist" class="w-full px-3.5 py-2.5 text-left text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700/70 flex items-center gap-2.5 cursor-pointer">
-              <i data-lucide="printer" class="w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0"></i> <span>列印藥架巡檢單 (目前列表)</span>
+            <button id="btnPrintChecklist" class="w-full px-3.5 py-2.5 text-left text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2.5 cursor-pointer">
+              <i data-lucide="printer" class="w-4 h-4 text-slate-700 dark:text-slate-300 shrink-0"></i> <span>列印藥架巡檢單 (目前列表)</span>
             </button>
           </div>
         </div>
 
-        <!-- 手機版整合更多選單（避免頂部過度擁擠與標題裁切） -->
+        <!-- 手機版整合更多選單 -->
         <div class="relative sm:hidden shrink-0">
           <button id="btnMobileMore" type="button" title="更多功能與同步狀態"
-            class="inline-flex items-center justify-center h-8 w-8 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer relative">
+            class="inline-flex items-center justify-center h-8 w-8 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition cursor-pointer relative">
             <i data-lucide="more-vertical" class="w-4 h-4"></i>
-            <span id="mobileCloudDotBadge" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-slate-400 border-2 border-white dark:border-slate-900"></span>
+            <span id="mobileCloudDotBadge" class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-slate-400 border border-white dark:border-slate-900"></span>
           </button>
-          <div id="mobileMoreDropdown" class="hidden absolute right-0 mt-2 w-52 max-w-[calc(100vw-1rem)] rounded-2xl bg-white dark:bg-slate-800 shadow-xl border border-slate-200 dark:border-slate-700 py-1.5 z-50 animate-fade">
-            <button id="btnMobileCloudSync" type="button" class="w-full px-3.5 py-2.5 text-left text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700/70 flex items-center justify-between gap-2 cursor-pointer">
-              <span class="flex items-center gap-2"><i data-lucide="cloud" class="w-4 h-4 text-sky-500"></i> 雲端同步</span>
-              <span id="mobileCloudStatusText" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">單機儲存</span>
+          <div id="mobileMoreDropdown" class="hidden absolute right-0 mt-1.5 w-52 max-w-[calc(100vw-1rem)] bg-white dark:bg-slate-800 border-2 border-slate-900 dark:border-slate-600 shadow-[4px_4px_0_rgba(15,23,42,0.16)] py-1 z-50 animate-fade">
+            <button id="btnMobileCloudSync" type="button" class="w-full px-3.5 py-2.5 text-left text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-between gap-2 cursor-pointer">
+              <span class="flex items-center gap-2"><i data-lucide="cloud" class="w-4 h-4 text-sky-600"></i> 雲端同步</span>
+              <span id="mobileCloudStatusText" class="text-[11px] font-mono font-bold text-slate-500 dark:text-slate-400">單機儲存</span>
             </button>
-            <button id="btnMobileOpenHelp" type="button" class="w-full px-3.5 py-2.5 text-left text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700/70 flex items-center gap-2 cursor-pointer">
+            <button id="btnMobileOpenHelp" type="button" class="w-full px-3.5 py-2.5 text-left text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2 cursor-pointer">
               <i data-lucide="help-circle" class="w-4 h-4 text-teal-600"></i> 操作說明與 SOP
             </button>
-            <div class="my-1 border-t border-slate-100 dark:border-slate-700"></div>
-            <button id="btnMobileToggleTheme" type="button" class="w-full px-3.5 py-2.5 text-left text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700/70 flex items-center gap-2 cursor-pointer">
-              <i data-lucide="moon" class="w-4 h-4 text-indigo-500 dark:hidden"></i>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
+            <button id="btnMobileToggleTheme" type="button" class="w-full px-3.5 py-2.5 text-left text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2 cursor-pointer">
+              <i data-lucide="moon" class="w-4 h-4 text-indigo-600 dark:hidden"></i>
               <i data-lucide="sun" class="w-4 h-4 text-amber-400 hidden dark:block"></i>
               <span class="dark:hidden">切換深色模式</span>
               <span class="hidden dark:inline">切換淺色模式</span>
@@ -378,14 +365,14 @@
         </div>
 
         <!-- 使用說明 (桌面) -->
-        <button id="btnOpenHelp" type="button" title="操作與匯出說明"
-          class="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer shrink-0">
+        <button id="btnOpenHelp" type="button" title="操作說明與藥局作業 SOP"
+          class="hidden sm:inline-flex items-center justify-center w-9 h-9 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition cursor-pointer shrink-0">
           <i data-lucide="help-circle" class="w-4 h-4"></i>
         </button>
 
         <!-- 深淺色切換 (桌面) -->
         <button id="btnToggleTheme" type="button" title="切換深/淺色主題"
-          class="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer shrink-0">
+          class="hidden sm:inline-flex items-center justify-center w-9 h-9 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition cursor-pointer shrink-0">
           <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
           <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
         </button>
@@ -394,25 +381,25 @@
   </header>
 
   <!-- 資料過舊提醒橫幅 (選顯) -->
-  <div id="staleDataBanner" class="no-print hidden bg-amber-50 dark:bg-amber-950/50 border-b border-amber-200 dark:border-amber-800/70">
-    <div class="max-w-[1520px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-xs text-amber-800 dark:text-amber-200">
+  <div id="staleDataBanner" class="no-print hidden bg-amber-50 dark:bg-amber-950/50 border-b border-amber-400 dark:border-amber-700">
+    <div class="max-w-[1520px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-xs text-amber-900 dark:text-amber-200">
       <div class="flex items-start sm:items-center gap-2 min-w-0 flex-1">
         <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 text-amber-600 mt-0.5 sm:mt-0"></i>
         <span id="staleDataText" class="leading-snug"></span>
       </div>
-      <button id="btnStaleImport" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold shrink-0 cursor-pointer">立即更新</button>
+      <button id="btnStaleImport" class="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white font-bold shrink-0 cursor-pointer">立即更新</button>
     </div>
   </div>
 
   <!-- 列印專用標頭 -->
-  <div class="print-only p-4 pb-2 border-b border-slate-300">
+  <div class="print-only p-4 pb-2 border-b-2 border-slate-900">
     <div class="flex justify-between items-end">
       <div>
         <h2 class="text-xl font-bold">藥局近效期藥品巡檢與貼標/下架作業單</h2>
         <p id="printSubtitle" class="text-xs text-slate-600 mt-1"></p>
       </div>
       <div class="text-xs text-right text-slate-600">
-        <div>列印時間：<span id="printTime"></span></div>
+        <div>製作者 :其仁藥師 ｜ 列印時間：<span id="printTime"></span></div>
         <div>巡檢藥師簽章：_________________</div>
       </div>
     </div>
@@ -421,201 +408,67 @@
   <!-- 主內容區 -->
   <main class="max-w-[1520px] mx-auto px-2.5 sm:px-5 py-2.5 sm:py-4 space-y-2.5 sm:space-y-4">
 
-    <!-- 雲端同步載入動畫畫面（卡通藥師巡檢風格） -->
-    <section id="cloudLoadingScreen" class="no-print bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-clinical p-5 sm:p-10 text-center max-w-xl mx-auto my-4 sm:my-8 animate-fade">
-      <!-- 卡通藥師巡檢 SVG 場景 -->
-      <div class="relative mx-auto w-full max-w-[260px] sm:max-w-[320px] aspect-[320/205] flex items-center justify-center">
-        <svg viewBox="0 0 320 205" class="w-full h-full drop-shadow-sm" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="藥師巡檢藥品效期載入動畫">
-          <!-- 柔和背景光暈與藥局地板 -->
-          <ellipse cx="160" cy="186" rx="132" ry="11" fill="#e2e8f0" class="dark:fill-slate-800" />
-          <circle cx="160" cy="96" r="76" fill="#e0f2fe" opacity="0.55" class="dark:fill-sky-950/60" />
-
-          <!-- 飄浮裝飾小膠囊 -->
-          <g class="anim-pill-float">
-            <rect x="28" y="34" width="22" height="10" rx="5" fill="#38bdf8" />
-            <path d="M39 34H45C47.7614 34 50 36.2386 50 39C50 41.7614 47.7614 44 45 44H39V34Z" fill="#f8fafc" stroke="#0284c7" stroke-width="1.2" />
-            <rect x="28" y="34" width="22" height="10" rx="5" stroke="#0284c7" stroke-width="1.4" />
-          </g>
-          <g class="anim-pill-float" style="animation-delay: -1.1s;">
-            <rect x="272" y="28" width="20" height="9" rx="4.5" fill="#fb7185" />
-            <path d="M282 28H287.5C289.985 28 292 30.0147 292 32.5C292 34.9853 289.985 37 287.5 37H282V28Z" fill="#fef3c7" />
-            <rect x="272" y="28" width="20" height="9" rx="4.5" stroke="#e11d48" stroke-width="1.3" />
-          </g>
-
-          <!-- 右側：醫院藥局藥架與藥瓶/藥盒 -->
-          <g id="pharmacyShelf">
-            <!-- 藥架主體 -->
-            <rect x="148" y="42" width="136" height="140" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="2.5" class="dark:fill-slate-800 dark:stroke-slate-500" />
-            <rect x="155" y="50" width="122" height="36" rx="4" fill="#e2e8f0" opacity="0.6" class="dark:fill-slate-700/60" />
-            <rect x="155" y="94" width="122" height="36" rx="4" fill="#e2e8f0" opacity="0.6" class="dark:fill-slate-700/60" />
-            <rect x="155" y="138" width="122" height="36" rx="4" fill="#e2e8f0" opacity="0.6" class="dark:fill-slate-700/60" />
-
-            <!-- 第一層藥瓶與藥盒 -->
-            <rect x="163" y="61" width="18" height="24" rx="3" fill="#38bdf8" stroke="#0369a1" stroke-width="1.8" />
-            <rect x="166" y="56" width="12" height="5" rx="1.5" fill="#f8fafc" stroke="#0369a1" stroke-width="1.5" />
-            <rect x="167" y="68" width="10" height="8" rx="1" fill="#ffffff" />
-
-            <rect x="188" y="65" width="28" height="20" rx="2.5" fill="#34d399" stroke="#047857" stroke-width="1.8" />
-            <path d="M198 75H206M202 71V79" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
-
-            <rect x="223" y="59" width="16" height="26" rx="3" fill="#fbbf24" stroke="#b45309" stroke-width="1.8" />
-            <rect x="226" y="54" width="10" height="5" rx="1.5" fill="#fef3c7" stroke="#b45309" stroke-width="1.5" />
-
-            <rect x="245" y="63" width="24" height="22" rx="2.5" fill="#a78bfa" stroke="#5b21b6" stroke-width="1.8" />
-            <line x1="250" y1="71" x2="264" y2="71" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
-            <line x1="250" y1="76" x2="260" y2="76" stroke="#ede9fe" stroke-width="2" stroke-linecap="round" />
-
-            <!-- 第二層近效期藥品（紅黃標籤） -->
-            <rect x="162" y="106" width="24" height="23" rx="3" fill="#fb7185" stroke="#be123c" stroke-width="1.8" />
-            <rect x="166" y="112" width="16" height="8" rx="1.5" fill="#fff1f2" />
-            <circle cx="174" cy="116" r="2" fill="#e11d48" />
-
-            <rect x="193" y="103" width="18" height="26" rx="3" fill="#fcd34d" stroke="#b45309" stroke-width="1.8" />
-            <rect x="196" y="98" width="12" height="5" rx="1.5" fill="#fffbeb" stroke="#b45309" stroke-width="1.5" />
-
-            <rect x="218" y="108" width="28" height="21" rx="2.5" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1.8" />
-            <rect x="223" y="114" width="18" height="7" rx="1" fill="#eff6ff" />
-
-            <rect x="252" y="104" width="18" height="25" rx="3" fill="#2dd4bf" stroke="#0f766e" stroke-width="1.8" />
-            <rect x="255" y="99" width="12" height="5" rx="1.5" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5" />
-
-            <!-- 第三層輸液瓶/針劑盒 -->
-            <rect x="165" y="147" width="32" height="26" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="1.8" />
-            <rect x="171" y="154" width="20" height="10" rx="1.5" fill="#ffffff" />
-            <rect x="205" y="150" width="26" height="23" rx="3" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.8" />
-            <rect x="239" y="148" width="28" height="25" rx="3" fill="#86efac" stroke="#15803d" stroke-width="1.8" />
-
-            <!-- 跳出的效期檢查小標籤 -->
-            <g class="anim-tag-1">
-              <rect x="156" y="22" width="36" height="16" rx="5" fill="#ef4444" />
-              <text x="174" y="33" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800" font-family="JetBrains Mono, monospace">EXP!</text>
-            </g>
-            <g class="anim-tag-2">
-              <rect x="200" y="18" width="38" height="16" rx="5" fill="#f59e0b" />
-              <text x="219" y="29" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800" font-family="JetBrains Mono, monospace">90天</text>
-            </g>
-            <g class="anim-tag-3">
-              <rect x="245" y="22" width="32" height="16" rx="5" fill="#10b981" />
-              <text x="261" y="33" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800" font-family="JetBrains Mono, monospace">OK ✓</text>
-            </g>
-          </g>
-
-          <!-- 左側：卡通 Q 版藥師 -->
-          <g id="cartoonPharmacist" class="anim-pharm-bob">
-            <!-- 身體與白袍 -->
-            <path d="M56 124C56 112 66 105 82 105H92C108 105 118 112 118 124L122 178C122 181 119.5 183 116.5 183H57.5C54.5 183 52 181 52 178L56 124Z" fill="#ffffff" stroke="#334155" stroke-width="2.6" />
-            <!-- 內搭臨床藍綠領口與衣領 -->
-            <path d="M76 105L87 126L98 105H76Z" fill="#0d9488" />
-            <path d="M72 106L84 127L76 130L66 112Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" />
-            <path d="M102 106L90 127L98 130L108 112Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" />
-            <!-- 白袍口袋與藥局十字徽章 -->
-            <rect x="62" y="138" width="18" height="16" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6" />
-            <path d="M71 142V150M67 146H75" stroke="#0d9488" stroke-width="2.4" stroke-linecap="round" />
-            <!-- 識別證名牌 -->
-            <rect x="94" y="134" width="15" height="10" rx="2" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" />
-            <line x1="97" y1="139" x2="106" y2="139" stroke="#0284c7" stroke-width="1.6" stroke-linecap="round" />
-
-            <!-- 頭部與髮型 -->
-            <circle cx="87" cy="76" r="28" fill="#fde6d2" stroke="#334155" stroke-width="2.6" />
-            <!-- 頭髮 -->
-            <path d="M59 73C59 54 71 44 88 44C104 44 115 54 115 72C110 64 102 60 93 60C82 60 72 64 59 73Z" fill="#334155" stroke="#1e293b" stroke-width="2" />
-            <!-- 藥師小帽/髮飾徽章 -->
-            <rect x="74" y="38" width="26" height="10" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="2" />
-            <path d="M87 40.5V45.5M84.5 43H89.5" stroke="#0d9488" stroke-width="2" stroke-linecap="round" />
-
-            <!-- 圓框眼鏡與眨眼大眼睛 -->
-            <g class="anim-eye-blink">
-              <circle cx="77" cy="77" r="3.4" fill="#1e293b" />
-              <circle cx="78.2" cy="75.8" r="1.1" fill="#ffffff" />
-              <circle cx="97" cy="77" r="3.4" fill="#1e293b" />
-              <circle cx="98.2" cy="75.8" r="1.1" fill="#ffffff" />
-            </g>
-            <circle cx="77" cy="77" r="8" stroke="#0284c7" stroke-width="2" fill="rgba(224,242,254,0.22)" />
-            <circle cx="97" cy="77" r="8" stroke="#0284c7" stroke-width="2" fill="rgba(224,242,254,0.22)" />
-            <line x1="85" y1="77" x2="89" y2="77" stroke="#0284c7" stroke-width="2" />
-
-            <!-- 腮紅與微笑 -->
-            <ellipse cx="67" cy="84" rx="4" ry="2.2" fill="#fda4af" opacity="0.7" />
-            <ellipse cx="107" cy="84" rx="4" ry="2.2" fill="#fda4af" opacity="0.7" />
-            <path d="M81 88C84 91.5 90 91.5 93 88" stroke="#334155" stroke-width="2.2" stroke-linecap="round" />
-
-            <!-- 左手拿近效期巡檢板 -->
-            <rect x="38" y="130" width="20" height="26" rx="3" fill="#fef08a" stroke="#ca8a04" stroke-width="2" transform="rotate(-10 48 143)" />
-            <line x1="43" y1="138" x2="53" y2="136" stroke="#a16207" stroke-width="1.6" stroke-linecap="round" />
-            <line x1="44" y1="143" x2="54" y2="141" stroke="#a16207" stroke-width="1.6" stroke-linecap="round" />
-            <line x1="45" y1="148" x2="52" y2="147" stroke="#a16207" stroke-width="1.6" stroke-linecap="round" />
-            <circle cx="52" cy="148" r="6" fill="#fde6d2" stroke="#334155" stroke-width="2.2" />
-
-            <!-- 右手拿著放大鏡來回掃描藥架 -->
-            <g class="anim-magnifier">
-              <path d="M110 124L132 114" stroke="#334155" stroke-width="7" stroke-linecap="round" />
-              <path d="M110 124L132 114" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" />
-              <circle cx="134" cy="113" r="6.2" fill="#fde6d2" stroke="#334155" stroke-width="2.2" />
-              <!-- 放大鏡握把與鏡片 -->
-              <line x1="138" y1="111" x2="152" y2="104" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" />
-              <circle cx="166" cy="97" r="17" fill="rgba(56, 189, 248, 0.25)" stroke="#0284c7" stroke-width="4" />
-              <path d="M157 90C160 86 166 85 170 87" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
-            </g>
-          </g>
-        </svg>
-      </div>
-
-      <!-- 動態標題與狀態 -->
-      <div class="mt-2 space-y-1">
-        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800">
-          <span class="w-2 h-2 rounded-full bg-sky-500 animate-ping"></span>
-          <span>雲端藥庫同步中</span>
+    <!-- 雲端同步載入畫面（簡潔瑞士無圓角進度條與狀態文字） -->
+    <section id="cloudLoadingScreen" class="no-print swiss-panel border-t-4 border-t-slate-900 dark:border-t-sky-500 p-5 sm:p-8 max-w-lg mx-auto my-8 sm:my-14 animate-fade">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-700">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 bg-sky-600 animate-pulse shrink-0"></span>
+          <span class="text-[11px] font-mono font-bold tracking-widest uppercase text-slate-600 dark:text-slate-300">LOADING // 雲端同步</span>
         </div>
-        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">小藥師正在核對雲端近效期資料…</h2>
-        <p id="cloudLoadingStageText" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">正在敲門連線 Google 雲端試算表</p>
+        <span id="cloudLoadingStepBadge" class="text-[11px] font-mono font-bold text-slate-500 dark:text-slate-400">步驟 1 / 3</span>
       </div>
 
-      <!-- 膠囊造型進度條 -->
-      <div class="mt-5 max-w-md mx-auto">
+      <div class="mt-4 space-y-1.5">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight">正在載入雲端藥品效期資料…</h2>
+        <p id="cloudLoadingStageText" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">連線 Google 試算表資料庫中</p>
+      </div>
+
+      <div class="mt-5">
         <div class="flex items-center justify-between text-[11px] font-mono font-bold text-slate-500 dark:text-slate-400 mb-1.5">
-          <span id="cloudLoadingStepBadge">步驟 1 / 3</span>
-          <span id="cloudLoadingPercent" class="text-sky-600 dark:text-sky-400">15%</span>
+          <span>PROGRESS</span>
+          <span id="cloudLoadingPercent" class="text-slate-900 dark:text-sky-400">15%</span>
         </div>
-        <div class="w-full h-4 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-0.5 overflow-hidden shadow-inner">
-          <div id="cloudLoadingBar" class="h-full rounded-full bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 progress-candy transition-all duration-300 ease-out" style="width: 15%;"></div>
+        <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 overflow-hidden">
+          <div id="cloudLoadingBar" class="h-full bg-slate-900 dark:bg-sky-500 transition-all duration-300 ease-out" style="width: 15%;"></div>
         </div>
-        <div class="mt-4 flex items-center justify-center">
-          <button id="btnSkipCloudLoad" type="button" class="text-[11px] text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 underline underline-offset-2 transition cursor-pointer">
-            略過雲端等待，直接手動匯入本機檔案
+        <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-400 font-mono">PHARMACY EXPIRY TRACKER</span>
+          <button id="btnSkipCloudLoad" type="button" class="text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 underline underline-offset-2 transition cursor-pointer">
+            略過等待，改由本機匯入
           </button>
         </div>
       </div>
     </section>
 
     <!-- 初次使用空狀態引導卡片 (確定本機與雲端皆無資料時才顯示) -->
-    <section id="emptyWelcomeCard" class="no-print hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-clinical p-4 sm:p-10 text-center max-w-3xl mx-auto my-2 sm:my-6">
-      <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-sky-500/15 to-teal-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center mx-auto mb-3 sm:mb-4 border border-sky-200/60 dark:border-sky-800/50">
-        <i data-lucide="file-spreadsheet" class="w-6 h-6 sm:w-8 sm:h-8"></i>
+    <section id="emptyWelcomeCard" class="no-print hidden swiss-panel border-t-4 border-t-slate-900 dark:border-t-sky-500 p-5 sm:p-10 text-center max-w-3xl mx-auto my-2 sm:my-6">
+      <div class="w-12 h-12 sm:w-14 sm:h-14 bg-slate-900 dark:bg-sky-600 text-white flex items-center justify-center mx-auto mb-3 sm:mb-4 border border-slate-900 dark:border-sky-500">
+        <i data-lucide="file-spreadsheet" class="w-6 h-6 sm:w-7 sm:h-7"></i>
       </div>
       <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">歡迎使用藥品近效期智慧監控系統</h2>
       <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 sm:mt-2 max-w-xl mx-auto leading-relaxed">
         匯入庫存系統「效期查詢 (.xls / .xlsx)」與門診系統「藥品基本檔 (PHRQ060)」，自動過濾停用與試劑品項、每日倒數效期，追蹤每批藥品的<b>貼標</b>與<b>下架</b>進度。
       </p>
       <div class="mt-4 sm:mt-6 grid grid-cols-1 sm:flex sm:flex-wrap items-center justify-center gap-2 sm:gap-3">
-        <button id="btnWelcomeImport" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.98] text-white font-bold text-xs sm:text-sm shadow-md shadow-sky-600/20 transition cursor-pointer">
+        <button id="btnWelcomeImport" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-slate-900 hover:bg-slate-800 dark:bg-sky-600 dark:hover:bg-sky-700 text-white font-bold text-xs sm:text-sm border border-slate-900 dark:border-sky-500 transition cursor-pointer">
           <i data-lucide="upload-cloud" class="w-4 h-4"></i> 立即匯入 Excel 檔案
         </button>
-        <button id="btnLoadDemoData" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm transition cursor-pointer">
-          <i data-lucide="sparkles" class="w-4 h-4 text-teal-500"></i> 載入模擬測試資料體驗
+        <button id="btnLoadDemoData" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs sm:text-sm transition cursor-pointer">
+          <i data-lucide="sparkles" class="w-4 h-4 text-teal-600"></i> 載入模擬測試資料體驗
         </button>
       </div>
-      <div class="mt-4 sm:mt-6 pt-4 sm:pt-5 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 text-left text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
-        <div class="p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60">
-          <div class="font-bold text-slate-700 dark:text-slate-200 mb-0.5 sm:mb-1">1. 原生支援 HIS .xls 格式</div>
+      <div class="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left text-[11px] sm:text-xs text-slate-600 dark:text-slate-400">
+        <div class="p-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700">
+          <div class="font-bold text-slate-900 dark:text-slate-100 mb-1">01. 原生支援 HIS .xls 格式</div>
           免手動開啟 Excel 複製貼上，也不會發生 JUL01 藥碼變成日期的災情。
         </div>
-        <div class="p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60">
-          <div class="font-bold text-slate-700 dark:text-slate-200 mb-0.5 sm:mb-1">2. 三層分離、安心覆蓋</div>
+        <div class="p-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700">
+          <div class="font-bold text-slate-900 dark:text-slate-100 mb-1">02. 三層分離、安心覆蓋</div>
           重新上傳新檔時，既有貼標/下架紀錄與排除藥碼皆自動保留繼承。
         </div>
-        <div class="p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60">
-          <div class="font-bold text-slate-700 dark:text-slate-200 mb-0.5 sm:mb-1">3. 支援 Google Sheets 同步</div>
-          預設本機高速離線運作，亦可串接試算表讓多位藥師即時同步。
+        <div class="p-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700">
+          <div class="font-bold text-slate-900 dark:text-slate-100 mb-1">03. 雲端同步與自動郵件提醒</div>
+          串接 Google Sheets 多人即時協作，並支援後端定時郵件預警。
         </div>
       </div>
     </section>
@@ -623,71 +476,71 @@
     <!-- 儀表板主介面 (有資料時顯示) -->
     <div id="dashboardContent" class="hidden space-y-2.5 sm:space-y-4">
 
-      <!-- KPI 互動統計卡片 (手機採用 3x2 緊湊矩陣大幅減少捲動，點擊即切換篩選) -->
-      <section class="no-print grid grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-3">
+      <!-- KPI 互動統計卡片（瑞士方格無圓角 + 頂部狀態色條，與下方表格風格一致） -->
+      <section class="no-print grid grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-2.5">
         <!-- 待辦焦點 -->
-        <button data-kpi="todo" class="kpi-card kpi-active group text-left p-2 sm:p-3.5 rounded-xl sm:rounded-2xl bg-white dark:bg-slate-900 border-sky-500 shadow-clinical hover:-translate-y-0.5 cursor-pointer min-w-0">
+        <button data-kpi="todo" class="kpi-card kpi-active border-t-sky-600 group text-left p-2 sm:p-3 bg-white dark:bg-slate-900 cursor-pointer min-w-0">
           <div class="flex items-center justify-between gap-1">
             <span class="text-[11px] sm:text-xs font-bold text-sky-700 dark:text-sky-400 truncate">急需待辦</span>
-            <i data-lucide="bell-ring" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-500 shrink-0"></i>
+            <i data-lucide="bell-ring" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-600 shrink-0"></i>
           </div>
           <div id="kpiTodo" class="text-lg sm:text-2xl font-extrabold font-mono text-slate-900 dark:text-white mt-0.5 sm:mt-1.5 leading-tight tabular-nums">0</div>
           <div id="kpiTodoSub" class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">未貼標 / 待下架</div>
         </button>
 
-        <!-- 已過期 -->
-        <button data-kpi="expired" class="kpi-card group text-left p-2 sm:p-3.5 rounded-xl sm:rounded-2xl bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 shadow-clinical hover:-translate-y-0.5 cursor-pointer min-w-0">
+        <!-- 已過期（僅計未下架） -->
+        <button data-kpi="expired" class="kpi-card border-t-rose-600 group text-left p-2 sm:p-3 bg-white dark:bg-slate-900 cursor-pointer min-w-0">
           <div class="flex items-center justify-between gap-1">
-            <span class="text-[11px] sm:text-xs font-bold text-rose-600 dark:text-rose-400 truncate">已過期</span>
-            <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+            <span class="text-[11px] sm:text-xs font-bold text-rose-700 dark:text-rose-400 truncate">已過期<span class="hidden sm:inline">（未下架）</span></span>
+            <span class="w-2 h-2 bg-rose-600 shrink-0"></span>
           </div>
-          <div id="kpiExpired" class="text-lg sm:text-2xl font-extrabold font-mono text-rose-600 dark:text-rose-400 mt-0.5 sm:mt-1.5 leading-tight tabular-nums">0</div>
-          <div id="kpiExpiredSub" class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">未下架 0 筆</div>
+          <div id="kpiExpired" class="text-lg sm:text-2xl font-extrabold font-mono text-slate-400 dark:text-slate-500 mt-0.5 sm:mt-1.5 leading-tight tabular-nums">0</div>
+          <div id="kpiExpiredSub" class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">無過期品項</div>
         </button>
 
-        <!-- 緊急 (預設30天內) -->
-        <button data-kpi="urgent" class="kpi-card group text-left p-2 sm:p-3.5 rounded-xl sm:rounded-2xl bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 shadow-clinical hover:-translate-y-0.5 cursor-pointer min-w-0">
+        <!-- 緊急 (預設30天內，僅計未下架) -->
+        <button data-kpi="urgent" class="kpi-card border-t-orange-500 group text-left p-2 sm:p-3 bg-white dark:bg-slate-900 cursor-pointer min-w-0">
           <div class="flex items-center justify-between gap-1">
-            <span id="kpiUrgentTitle" class="text-[11px] sm:text-xs font-bold text-orange-600 dark:text-orange-400 truncate">緊急 ≤30天</span>
-            <span class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
+            <span id="kpiUrgentTitle" class="text-[11px] sm:text-xs font-bold text-orange-700 dark:text-orange-400 truncate">緊急 ≤30天<span class="hidden sm:inline">（未下架）</span></span>
+            <span class="w-2 h-2 bg-orange-500 shrink-0"></span>
           </div>
-          <div id="kpiUrgent" class="text-lg sm:text-2xl font-extrabold font-mono text-orange-600 dark:text-orange-400 mt-0.5 sm:mt-1.5 leading-tight tabular-nums">0</div>
-          <div id="kpiUrgentSub" class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">未下架 0 筆</div>
+          <div id="kpiUrgent" class="text-lg sm:text-2xl font-extrabold font-mono text-slate-400 dark:text-slate-500 mt-0.5 sm:mt-1.5 leading-tight tabular-nums">0</div>
+          <div id="kpiUrgentSub" class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">無緊急品項</div>
         </button>
 
         <!-- 近效期 (預設31~90天) -->
-        <button data-kpi="near" class="kpi-card group text-left p-2 sm:p-3.5 rounded-xl sm:rounded-2xl bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 shadow-clinical hover:-translate-y-0.5 cursor-pointer min-w-0">
+        <button data-kpi="near" class="kpi-card border-t-amber-500 group text-left p-2 sm:p-3 bg-white dark:bg-slate-900 cursor-pointer min-w-0">
           <div class="flex items-center justify-between gap-1">
-            <span id="kpiNearTitle" class="text-[11px] sm:text-xs font-bold text-amber-600 dark:text-amber-400 truncate">近效期 31~90</span>
-            <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+            <span id="kpiNearTitle" class="text-[11px] sm:text-xs font-bold text-amber-700 dark:text-amber-400 truncate">近效期 31~90</span>
+            <span class="w-2 h-2 bg-amber-500 shrink-0"></span>
           </div>
           <div id="kpiNear" class="text-lg sm:text-2xl font-extrabold font-mono text-amber-600 dark:text-amber-400 mt-0.5 sm:mt-1.5 leading-tight tabular-nums">0</div>
           <div id="kpiNearSub" class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">未貼標 0 筆</div>
         </button>
 
         <!-- 已貼標監控中 -->
-        <button data-kpi="labeled" class="kpi-card group text-left p-2 sm:p-3.5 rounded-xl sm:rounded-2xl bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 shadow-clinical hover:-translate-y-0.5 cursor-pointer min-w-0">
+        <button data-kpi="labeled" class="kpi-card border-t-indigo-600 group text-left p-2 sm:p-3 bg-white dark:bg-slate-900 cursor-pointer min-w-0">
           <div class="flex items-center justify-between gap-1">
-            <span class="text-[11px] sm:text-xs font-bold text-indigo-600 dark:text-indigo-400 truncate">已貼標追蹤</span>
-            <i data-lucide="tag" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-indigo-500 shrink-0"></i>
+            <span class="text-[11px] sm:text-xs font-bold text-indigo-700 dark:text-indigo-400 truncate">已貼標追蹤</span>
+            <i data-lucide="tag" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-indigo-600 shrink-0"></i>
           </div>
           <div id="kpiLabeled" class="text-lg sm:text-2xl font-extrabold font-mono text-indigo-600 dark:text-indigo-400 mt-0.5 sm:mt-1.5 leading-tight tabular-nums">0</div>
           <div id="kpiLabeledSub" class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">架上優先耗用</div>
         </button>
 
         <!-- 符合條件總數 / 已下架 -->
-        <button data-kpi="all" class="kpi-card group text-left p-2 sm:p-3.5 rounded-xl sm:rounded-2xl bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 shadow-clinical hover:-translate-y-0.5 cursor-pointer min-w-0">
+        <button data-kpi="all" class="kpi-card border-t-slate-700 dark:border-t-slate-400 group text-left p-2 sm:p-3 bg-white dark:bg-slate-900 cursor-pointer min-w-0">
           <div class="flex items-center justify-between gap-1">
-            <span class="text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-300 truncate">全部清單</span>
-            <i data-lucide="layers" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-400 shrink-0"></i>
+            <span class="text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-300 truncate">全部清單</span>
+            <i data-lucide="layers" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-500 shrink-0"></i>
           </div>
-          <div id="kpiTotal" class="text-lg sm:text-2xl font-extrabold font-mono text-slate-800 dark:text-slate-100 mt-0.5 sm:mt-1.5 leading-tight tabular-nums">0</div>
-          <div id="kpiRemovedSub" class="text-[10px] sm:text-[11px] text-emerald-600 dark:text-emerald-400 mt-0.5 truncate">已下架 0 筆</div>
+          <div id="kpiTotal" class="text-lg sm:text-2xl font-extrabold font-mono text-slate-900 dark:text-slate-100 mt-0.5 sm:mt-1.5 leading-tight tabular-nums">0</div>
+          <div id="kpiRemovedSub" class="text-[10px] sm:text-[11px] text-emerald-700 dark:text-emerald-400 mt-0.5 truncate">已下架 0 筆</div>
         </button>
       </section>
 
-      <!-- 主頁面智慧控制列：手機版將次要篩選收合於一鍵抽屜，首屏即可直見資料 -->
-      <section class="no-print bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-clinical p-2.5 sm:p-4 space-y-2.5">
+      <!-- 主頁面智慧控制列（瑞士直角工具列） -->
+      <section class="no-print swiss-panel p-2.5 sm:p-3.5 space-y-2.5">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
 
           <!-- 搜尋框 + 手機版條件抽屜按鈕 -->
@@ -695,108 +548,108 @@
             <div class="relative flex-1 min-w-0">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
               <input id="inputSearch" type="text" placeholder="搜尋藥碼、藥名、批號、備註..."
-                class="clinical-input w-full h-9 pl-9 pr-8 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/90 border border-slate-300/90 dark:border-slate-700 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-900" />
-              <button id="btnClearSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 cursor-pointer">
+                class="clinical-input w-full h-9 pl-9 pr-8 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-900" />
+              <button id="btnClearSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-0.5 cursor-pointer">
                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
               </button>
             </div>
 
             <!-- 手機/平板專用：展開基準日與操作藥師條件 -->
             <button id="btnToggleMobileFilters" type="button" aria-expanded="false"
-              class="lg:hidden inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl border border-slate-300/90 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shrink-0 transition cursor-pointer">
+              class="lg:hidden inline-flex items-center gap-1.5 h-9 px-2.5 border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold shrink-0 transition cursor-pointer">
               <i data-lucide="calendar-cog" class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400"></i>
               <span>條件</span>
-              <i id="mobileFilterChevron" data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-150"></i>
+              <i id="mobileFilterChevron" data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500 transition-transform duration-150"></i>
             </button>
           </div>
 
-          <!-- 快速作業狀態分頁籤（手機版等寬 5 格免水平捲動，無邊界裁切） -->
-          <div class="w-full lg:w-auto grid grid-cols-5 lg:inline-flex rounded-xl bg-slate-100 dark:bg-slate-800/90 p-1 gap-0.5 sm:gap-1 border border-slate-200/70 dark:border-slate-700/70">
-            <button data-tab="todo" class="view-tab px-1 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-center truncate transition cursor-pointer">
+          <!-- 快速作業狀態分頁籤（瑞士直角分格） -->
+          <div class="w-full lg:w-auto grid grid-cols-5 lg:inline-flex bg-slate-100 dark:bg-slate-800 p-0.5 gap-0.5 border border-slate-300 dark:border-slate-600">
+            <button data-tab="todo" class="view-tab px-1 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold text-center truncate transition cursor-pointer">
               <span class="sm:hidden">待辦</span><span class="hidden sm:inline">待辦焦點</span>
             </button>
-            <button data-tab="near_all" class="view-tab px-1 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-center truncate transition cursor-pointer">
+            <button data-tab="near_all" class="view-tab px-1 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold text-center truncate transition cursor-pointer">
               <span class="sm:hidden">180天</span><span class="hidden sm:inline">180天內</span>
             </button>
-            <button data-tab="removed" class="view-tab px-1 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-center truncate transition cursor-pointer">已下架</button>
-            <button data-tab="all" class="view-tab px-1 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-center truncate transition cursor-pointer">全部</button>
-            <button data-tab="archived" class="view-tab px-1 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-center truncate transition cursor-pointer" title="已從最新庫存檔消失的歷史處理紀錄">
+            <button data-tab="removed" class="view-tab px-1 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold text-center truncate transition cursor-pointer">已下架</button>
+            <button data-tab="all" class="view-tab px-1 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold text-center truncate transition cursor-pointer">全部</button>
+            <button data-tab="archived" class="view-tab px-1 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold text-center truncate transition cursor-pointer" title="已從最新庫存檔消失的歷史處理紀錄">
               <span class="sm:hidden">封存</span><span class="hidden sm:inline">歷史封存</span>
             </button>
           </div>
         </div>
 
-        <!-- 次要條件區（桌面常駐單列、手機預設收合以節省首屏空間，確保日期與輸入框框線完整無裁切） -->
-        <div id="advancedToolbarDrawer" class="mobile-collapsed pt-2.5 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center justify-between gap-2.5">
+        <!-- 次要條件區 -->
+        <div id="advancedToolbarDrawer" class="mobile-collapsed pt-2.5 border-t border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center justify-between gap-2.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-stretch lg:items-center gap-2.5 flex-1 min-w-0">
             <!-- 排除基準日期 -->
-            <div class="flex items-center gap-2 bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/90 dark:border-amber-800/60 px-2.5 py-1.5 rounded-xl min-w-0">
+            <div class="flex items-center gap-2 bg-amber-50/70 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-700 px-2.5 py-1.5 min-w-0">
               <label for="inputCutoffDate" class="text-xs font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5 whitespace-nowrap shrink-0">
                 <i data-lucide="calendar-x-2" class="w-3.5 h-3.5"></i>
                 <span>排除基準日</span>
               </label>
               <input id="inputCutoffDate" type="date"
-                class="clinical-input flex-1 lg:w-36 bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700 rounded-lg px-2 py-1 text-xs font-mono font-bold text-slate-800 dark:text-slate-100" />
-              <span class="text-[11px] text-amber-700/80 dark:text-amber-400/80 hidden xl:inline shrink-0">前過濾</span>
+                class="clinical-input flex-1 lg:w-36 bg-white dark:bg-slate-800 border border-amber-400 dark:border-amber-700 px-2 py-1 text-xs font-mono font-bold text-slate-800 dark:text-slate-100" />
+              <span class="text-[11px] text-amber-800 dark:text-amber-400 hidden xl:inline shrink-0">前過濾</span>
             </div>
 
             <!-- 經手人簡稱 -->
-            <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-300/80 dark:border-slate-700 px-2.5 py-1.5 rounded-xl min-w-0">
-              <i data-lucide="user-check" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-600 px-2.5 py-1.5 min-w-0">
+              <i data-lucide="user-check" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>
               <input id="inputOperator" type="text" placeholder="操作藥師簡稱 (選填)" maxlength="12"
-                class="clinical-input flex-1 lg:w-32 bg-transparent text-xs font-medium text-slate-700 dark:text-slate-200 placeholder:text-slate-400 border-0 !shadow-none" />
+                class="clinical-input flex-1 lg:w-32 bg-transparent text-xs font-medium text-slate-800 dark:text-slate-200 placeholder:text-slate-400 border-0 !shadow-none" />
             </div>
           </div>
 
           <!-- 隱藏已下架開關 -->
-          <label id="wrapHideRemoved" class="inline-flex items-center justify-between lg:justify-start gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer select-none px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
+          <label id="wrapHideRemoved" class="inline-flex items-center justify-between lg:justify-start gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200 cursor-pointer select-none px-3 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
             <span>清單隱藏已下架品項</span>
-            <input id="chkHideRemoved" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500 cursor-pointer" checked />
+            <input id="chkHideRemoved" type="checkbox" class="w-4 h-4 border-slate-400 text-slate-900 focus:ring-0 cursor-pointer" checked />
           </label>
         </div>
 
-        <!-- 批次操作列 (桌面嵌入控制列，手機自動浮動於底部避免來回捲動) -->
-        <div id="batchActionBar" class="hidden mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 animate-fade">
-          <div class="flex items-center justify-between sm:justify-start gap-2 text-xs font-bold text-sky-700 dark:text-sky-400">
-            <span class="px-2.5 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/60" id="batchSelectedCount">已選 0 筆</span>
-            <button id="btnBatchClearSelect" type="button" class="text-slate-500 dark:text-slate-400 hover:text-slate-700 font-semibold underline cursor-pointer">取消選取</button>
+        <!-- 批次操作列 -->
+        <div id="batchActionBar" class="hidden mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2 animate-fade">
+          <div class="flex items-center justify-between sm:justify-start gap-2 text-xs font-bold text-slate-900 dark:text-sky-400">
+            <span class="px-2.5 py-0.5 bg-slate-900 dark:bg-sky-600 text-white font-mono" id="batchSelectedCount">已選 0 筆</span>
+            <button id="btnBatchClearSelect" type="button" class="text-slate-600 dark:text-slate-400 hover:text-slate-900 font-semibold underline cursor-pointer">取消選取</button>
           </div>
           <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5">
-            <button id="btnBatchLabel" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 cursor-pointer">
+            <button id="btnBatchLabel" type="button" class="px-2.5 sm:px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 cursor-pointer">
               <i data-lucide="tag" class="w-3.5 h-3.5 shrink-0"></i> <span>批次貼標</span>
             </button>
-            <button id="btnBatchRemove" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 cursor-pointer">
+            <button id="btnBatchRemove" type="button" class="px-2.5 sm:px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 cursor-pointer">
               <i data-lucide="package-check" class="w-3.5 h-3.5 shrink-0"></i> <span>批次下架</span>
             </button>
-            <button id="btnBatchExclude" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 active:scale-[0.98] text-white text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 cursor-pointer">
+            <button id="btnBatchExclude" type="button" class="px-2.5 sm:px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 cursor-pointer">
               <i data-lucide="eye-off" class="w-3.5 h-3.5 shrink-0"></i> <span>排除藥碼</span>
             </button>
           </div>
         </div>
       </section>
 
-      <!-- 主資料顯示區（桌面：專業臨床直角表格；手機：零水平捲動精緻卡片清單） -->
-      <section id="resultTableSection" class="clinical-table-shell bg-white dark:bg-slate-900 rounded-2xl md:rounded-none border border-slate-200/90 md:border-slate-300 dark:border-slate-700 shadow-clinical md:shadow-none overflow-hidden">
+      <!-- 主資料顯示區（桌面：專業臨床直角表格；手機：零水平捲動瑞士方格卡片清單） -->
+      <section id="resultTableSection" class="clinical-table-shell bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 overflow-hidden">
         <!-- 表格資訊與排序條 -->
-        <div class="no-print px-3 sm:px-4 py-2 sm:py-2.5 bg-slate-50/90 dark:bg-slate-800/70 border-b border-slate-200 md:border-slate-300 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
+        <div class="no-print px-3 sm:px-4 py-2 sm:py-2.5 bg-slate-100/90 dark:bg-slate-800/80 border-b border-slate-300 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-300">
           <div class="flex items-center justify-between sm:justify-start gap-2 flex-wrap min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-              <label class="md:hidden inline-flex items-center gap-1.5 pr-2 mr-1 border-r border-slate-300 dark:border-slate-600 cursor-pointer select-none font-bold text-slate-700 dark:text-slate-200">
-                <input id="chkSelectAllMobile" type="checkbox" class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-sky-600 focus:ring-0 cursor-pointer" />
+              <label class="md:hidden inline-flex items-center gap-1.5 pr-2 mr-1 border-r border-slate-300 dark:border-slate-600 cursor-pointer select-none font-bold text-slate-800 dark:text-slate-200">
+                <input id="chkSelectAllMobile" type="checkbox" class="w-4 h-4 border-slate-400 dark:border-slate-600 text-sky-600 focus:ring-0 cursor-pointer" />
                 <span>全選</span>
               </label>
               <span>顯示 <b id="tableShowingCount" class="text-slate-900 dark:text-slate-100 font-mono">0</b> 筆</span>
-              <span id="activeFilterHint" class="px-2 py-0.5 rounded-md md:rounded-none bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-semibold border border-sky-200/80 dark:border-sky-800/60 text-[11px] truncate max-w-[200px] sm:max-w-none"></span>
+              <span id="activeFilterHint" class="px-2 py-0.5 bg-white dark:bg-slate-900 text-slate-800 dark:text-sky-300 font-bold border border-slate-300 dark:border-slate-600 text-[11px] truncate max-w-[200px] sm:max-w-none"></span>
             </div>
-            <button id="mobileCutoffChip" type="button" class="lg:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 text-[10px] font-mono font-bold shrink-0 cursor-pointer">
+            <button id="mobileCutoffChip" type="button" class="lg:hidden inline-flex items-center gap-1 px-2 py-0.5 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-700 text-[10px] font-mono font-bold shrink-0 cursor-pointer">
               <i data-lucide="calendar-x-2" class="w-3 h-3"></i>
               <span id="mobileCutoffChipText">-</span>
             </button>
-            <span id="excludedSummaryHint" class="hidden text-[11px] text-slate-400"></span>
+            <span id="excludedSummaryHint" class="hidden text-[11px] text-slate-500"></span>
           </div>
           <div class="flex items-center gap-2 min-w-0">
-            <span class="text-[11px] text-slate-500 dark:text-slate-400 shrink-0">排序：</span>
-            <select id="selectSort" class="clinical-select flex-1 sm:flex-none bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg md:rounded-none px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <span class="text-[11px] text-slate-600 dark:text-slate-400 shrink-0 font-bold">排序：</span>
+            <select id="selectSort" class="clinical-select flex-1 sm:flex-none bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-slate-200">
               <option value="expiry_asc">有效日期（由近到遠）</option>
               <option value="expiry_desc">有效日期（由遠到近）</option>
               <option value="code_asc">藥碼（A → Z）</option>
@@ -859,19 +712,19 @@
   </main>
 
   <!-- ==================== MODAL 1：匯入 Excel 資料 ==================== -->
-  <div id="modalImport" class="no-print hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl w-full max-w-2xl max-h-[92dvh] flex flex-col overflow-hidden animate-fade">
-      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+  <div id="modalImport" class="no-print hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+    <div class="swiss-modal-card bg-white dark:bg-slate-900 w-full max-w-2xl max-h-[92dvh] flex flex-col overflow-hidden animate-fade">
+      <div class="px-4 sm:px-5 py-3.5 bg-slate-900 dark:bg-slate-950 text-white border-b border-slate-700 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-sky-100 dark:bg-sky-900/60 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+          <div class="w-8 h-8 bg-sky-600 text-white flex items-center justify-center shrink-0">
             <i data-lucide="upload-cloud" class="w-4 h-4"></i>
           </div>
           <div class="min-w-0">
-            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">匯入 Excel 檔案</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">重新上傳會覆蓋原始清單，<b>貼標/下架紀錄與排除設定完整保留</b></p>
+            <h3 class="text-sm sm:text-base font-extrabold text-white truncate">匯入 Excel 檔案</h3>
+            <p class="text-[11px] text-slate-300 truncate">重新上傳會覆蓋原始清單，<b>貼標/下架紀錄與排除設定完整保留</b></p>
           </div>
         </div>
-        <button data-close="modalImport" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 shrink-0 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button data-close="modalImport" type="button" class="p-1.5 hover:bg-slate-800 text-slate-300 hover:text-white shrink-0 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
       <div class="p-4 sm:p-5 overflow-y-auto clinical-scrollbar flex-1 min-h-0 space-y-3.5">
@@ -879,16 +732,16 @@
         <div class="space-y-1.5">
           <div class="flex flex-wrap items-center justify-between gap-1">
             <label class="text-xs font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1.5 min-w-0">
-              <span class="w-5 h-5 rounded-full bg-sky-600 text-white text-[11px] flex items-center justify-center shrink-0">1</span>
+              <span class="w-5 h-5 bg-slate-900 dark:bg-sky-600 text-white text-[11px] font-mono flex items-center justify-center shrink-0">1</span>
               <span>效期查詢資料（.xls / .xlsx / .csv）</span>
             </label>
-            <span id="importExpiryCurrentMeta" class="text-[11px] text-slate-400 font-mono"></span>
+            <span id="importExpiryCurrentMeta" class="text-[11px] text-slate-500 font-mono"></span>
           </div>
-          <div id="dropZoneExpiry" class="relative border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-3.5 sm:p-5 text-center hover:border-sky-400 transition cursor-pointer bg-slate-50/60 dark:bg-slate-800/30">
+          <div id="dropZoneExpiry" class="relative border-2 border-dashed border-slate-400 dark:border-slate-600 p-3.5 sm:p-5 text-center hover:border-slate-900 dark:hover:border-sky-400 transition cursor-pointer bg-slate-50 dark:bg-slate-800/30">
             <input id="fileInputExpiry" type="file" accept=".xls,.xlsx,.xlsm,.csv,.htm,.html" class="hidden" />
-            <i data-lucide="file-up" class="w-6 h-6 sm:w-7 sm:h-7 text-sky-500 mx-auto mb-1"></i>
-            <div class="text-xs font-bold text-slate-700 dark:text-slate-200">點擊選檔或拖曳「效期查詢檔」至此</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">原生支援醫院 HIS 匯出之 HTML 格式 .xls（藥碼不變日期）</div>
+            <i data-lucide="file-up" class="w-6 h-6 sm:w-7 sm:h-7 text-sky-600 mx-auto mb-1"></i>
+            <div class="text-xs font-bold text-slate-800 dark:text-slate-200">點擊選檔或拖曳「效期查詢檔」至此</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">原生支援醫院 HIS 匯出之 HTML 格式 .xls（藥碼不變日期）</div>
           </div>
         </div>
 
@@ -896,64 +749,64 @@
         <div class="space-y-1.5">
           <div class="flex flex-wrap items-center justify-between gap-1">
             <label class="text-xs font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1.5 min-w-0">
-              <span class="w-5 h-5 rounded-full bg-teal-600 text-white text-[11px] flex items-center justify-center shrink-0">2</span>
+              <span class="w-5 h-5 bg-teal-700 text-white text-[11px] font-mono flex items-center justify-center shrink-0">2</span>
               <span>藥品基本檔清單（PHRQ060）</span>
             </label>
-            <span id="importMasterCurrentMeta" class="text-[11px] text-slate-400 font-mono"></span>
+            <span id="importMasterCurrentMeta" class="text-[11px] text-slate-500 font-mono"></span>
           </div>
-          <div id="dropZoneMaster" class="relative border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-3.5 sm:p-5 text-center hover:border-teal-400 transition cursor-pointer bg-slate-50/60 dark:bg-slate-800/30">
+          <div id="dropZoneMaster" class="relative border-2 border-dashed border-slate-400 dark:border-slate-600 p-3.5 sm:p-5 text-center hover:border-teal-600 dark:hover:border-teal-400 transition cursor-pointer bg-slate-50 dark:bg-slate-800/30">
             <input id="fileInputMaster" type="file" accept=".xls,.xlsx,.xlsm,.csv" class="hidden" />
-            <i data-lucide="database" class="w-6 h-6 sm:w-7 sm:h-7 text-teal-500 mx-auto mb-1"></i>
-            <div class="text-xs font-bold text-slate-700 dark:text-slate-200">點擊選檔或拖曳「基本檔清單」至此</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">自動對應停用 (S) 與試劑 (UDDCLRG) 並帶入最小單位</div>
+            <i data-lucide="database" class="w-6 h-6 sm:w-7 sm:h-7 text-teal-600 mx-auto mb-1"></i>
+            <div class="text-xs font-bold text-slate-800 dark:text-slate-200">點擊選檔或拖曳「基本檔清單」至此</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">自動對應停用 (S) 與試劑 (UDDCLRG) 並帶入最小單位</div>
           </div>
         </div>
 
         <!-- 一鍵從舊版 .xlsm 同時匯入兩張表 -->
-        <div class="p-3 sm:p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div class="text-xs text-indigo-900 dark:text-indigo-200 min-w-0">
+        <div class="p-3 sm:p-3.5 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-300 dark:border-indigo-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="text-xs text-indigo-950 dark:text-indigo-200 min-w-0">
             <div class="font-bold flex items-center gap-1.5"><i data-lucide="wand-2" class="w-3.5 h-3.5 shrink-0"></i> <span>已有舊版「藥品效期整理程式.xlsm」？</span></div>
-            <div class="text-[11px] text-indigo-700/80 dark:text-indigo-300/80 mt-0.5">可直接上傳原本的 .xlsm，一次自動讀取兩張工作表！</div>
+            <div class="text-[11px] text-indigo-800/80 dark:text-indigo-300/80 mt-0.5">可直接上傳原本的 .xlsm，一次自動讀取兩張工作表！</div>
           </div>
-          <label class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer shrink-0 text-center">
+          <label class="px-3.5 py-2 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold cursor-pointer shrink-0 text-center">
             選取舊版 .xlsm
             <input id="fileInputXlsm" type="file" accept=".xlsm,.xlsx" class="hidden" />
           </label>
         </div>
 
         <!-- 匯入差異報告區 -->
-        <div id="importResultBox" class="hidden p-3.5 rounded-xl border text-xs space-y-1.5 animate-fade"></div>
+        <div id="importResultBox" class="hidden p-3.5 border text-xs space-y-1.5 animate-fade"></div>
       </div>
 
-      <div class="px-4 sm:px-5 py-3 bg-slate-50/90 dark:bg-slate-800/70 border-t border-slate-200 dark:border-slate-800 flex justify-end shrink-0">
-        <button data-close="modalImport" type="button" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-800 dark:bg-sky-600 hover:bg-slate-900 dark:hover:bg-sky-700 text-white text-xs font-bold cursor-pointer transition">完成並檢視結果</button>
+      <div class="px-4 sm:px-5 py-3 bg-slate-100 dark:bg-slate-800/80 border-t border-slate-300 dark:border-slate-700 flex justify-end shrink-0">
+        <button data-close="modalImport" type="button" class="w-full sm:w-auto px-4 py-2 bg-slate-900 dark:bg-sky-600 hover:bg-slate-800 dark:hover:bg-sky-700 text-white text-xs font-bold cursor-pointer transition">完成並檢視結果</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== MODAL 2：進階設定 ==================== -->
-  <div id="modalSettings" class="no-print hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl w-full max-w-3xl max-h-[92dvh] flex flex-col overflow-hidden animate-fade">
-      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+  <div id="modalSettings" class="no-print hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+    <div class="swiss-modal-card bg-white dark:bg-slate-900 w-full max-w-3xl max-h-[92dvh] flex flex-col overflow-hidden animate-fade">
+      <div class="px-4 sm:px-5 py-3.5 bg-slate-900 dark:bg-slate-950 text-white border-b border-slate-700 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
+          <div class="w-8 h-8 bg-slate-700 text-white flex items-center justify-center shrink-0">
             <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
           </div>
           <div class="min-w-0">
-            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">進階設定與排除管理</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">所有變更即時自動生效並保存</p>
+            <h3 class="text-sm sm:text-base font-extrabold text-white truncate">進階設定與排除管理</h3>
+            <p class="text-[11px] text-slate-300 truncate">所有變更即時自動生效並保存</p>
           </div>
         </div>
-        <button data-close="modalSettings" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 shrink-0 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button data-close="modalSettings" type="button" class="p-1.5 hover:bg-slate-800 text-slate-300 hover:text-white shrink-0 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
-      <!-- 設定分頁籤（等寬 4 格，手機免水平捲動且全標籤一目了然） -->
-      <div class="px-3 sm:px-5 py-2 bg-slate-50/90 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 shrink-0">
-        <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-[11px] sm:text-xs font-bold">
-          <button data-stab="filter" type="button" class="settings-tab is-active py-1.5 px-1 sm:px-2.5 rounded-lg text-slate-600 dark:text-slate-400 text-center truncate cursor-pointer">篩選門檻</button>
-          <button data-stab="blacklist" type="button" class="settings-tab py-1.5 px-1 sm:px-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 text-center truncate cursor-pointer">排除藥碼</button>
-          <button data-stab="cloud" type="button" class="settings-tab py-1.5 px-1 sm:px-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 text-center truncate cursor-pointer">雲端同步</button>
-          <button data-stab="maintenance" type="button" class="settings-tab py-1.5 px-1 sm:px-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 text-center truncate cursor-pointer">備份維護</button>
+      <!-- 設定分頁籤 -->
+      <div class="px-3 sm:px-5 py-2 bg-slate-100 dark:bg-slate-800/80 border-b border-slate-300 dark:border-slate-700 shrink-0">
+        <div class="grid grid-cols-4 gap-1 p-0.5 bg-slate-200 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-[11px] sm:text-xs font-bold">
+          <button data-stab="filter" type="button" class="settings-tab is-active py-1.5 px-1 sm:px-2.5 text-slate-700 dark:text-slate-300 text-center truncate cursor-pointer">篩選門檻</button>
+          <button data-stab="blacklist" type="button" class="settings-tab py-1.5 px-1 sm:px-2.5 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-center truncate cursor-pointer">排除藥碼</button>
+          <button data-stab="cloud" type="button" class="settings-tab py-1.5 px-1 sm:px-2.5 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-center truncate cursor-pointer">雲端同步</button>
+          <button data-stab="maintenance" type="button" class="settings-tab py-1.5 px-1 sm:px-2.5 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-center truncate cursor-pointer">備份維護</button>
         </div>
       </div>
 
@@ -962,49 +815,49 @@
         <!-- Tab 1: 篩選與分級門檻 -->
         <div id="stab-filter" class="settings-panel space-y-3.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/90 dark:border-slate-700 space-y-1.5 min-w-0">
+            <div class="p-3.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 space-y-1.5 min-w-0">
               <label for="setMaxAlertDays" class="text-xs font-bold block text-slate-800 dark:text-slate-100">預警天數上限（天）</label>
-              <input id="setMaxAlertDays" type="number" min="0" step="1" class="clinical-input w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono font-bold text-slate-800 dark:text-slate-100" />
+              <input id="setMaxAlertDays" type="number" min="0" step="1" class="clinical-input w-full px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono font-bold text-slate-800 dark:text-slate-100" />
               <p class="text-[11px] text-slate-500 dark:text-slate-400">填 <b>0</b> 顯示全部效期；填 180 僅納入 180 天內品項。</p>
             </div>
 
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/90 dark:border-slate-700 space-y-2.5 min-w-0">
+            <div class="p-3.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 space-y-2.5 min-w-0">
               <label class="flex items-center justify-between gap-2 text-xs font-bold cursor-pointer">
                 <span>顯示「已過期」藥品</span>
-                <input id="setShowExpired" type="checkbox" class="w-4 h-4 rounded text-sky-600 shrink-0 cursor-pointer" />
+                <input id="setShowExpired" type="checkbox" class="w-4 h-4 text-sky-600 shrink-0 cursor-pointer" />
               </label>
               <label class="flex items-center justify-between gap-2 text-xs font-bold cursor-pointer">
                 <span>排除庫存 ≤ 0 資料</span>
-                <input id="setExcludeZeroStock" type="checkbox" class="w-4 h-4 rounded text-sky-600 shrink-0 cursor-pointer" />
+                <input id="setExcludeZeroStock" type="checkbox" class="w-4 h-4 text-sky-600 shrink-0 cursor-pointer" />
               </label>
               <label class="flex items-center justify-between gap-2 text-xs font-bold cursor-pointer">
                 <span>基本檔排除：使用註記 = S</span>
-                <input id="setExcludeNoteS" type="checkbox" class="w-4 h-4 rounded text-sky-600 shrink-0 cursor-pointer" />
+                <input id="setExcludeNoteS" type="checkbox" class="w-4 h-4 text-sky-600 shrink-0 cursor-pointer" />
               </label>
               <label class="flex items-center justify-between gap-2 text-xs font-bold cursor-pointer">
                 <span>基本檔排除：調劑特性 = UDDCLRG</span>
-                <input id="setExcludePropRG" type="checkbox" class="w-4 h-4 rounded text-sky-600 shrink-0 cursor-pointer" />
+                <input id="setExcludePropRG" type="checkbox" class="w-4 h-4 text-sky-600 shrink-0 cursor-pointer" />
               </label>
             </div>
           </div>
 
-          <div class="p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/90 dark:border-slate-700 space-y-2.5">
-            <div class="text-xs font-extrabold text-slate-800 dark:text-slate-100">效期分級與「待下架」升級門檻（天內）</div>
+          <div class="p-3.5 sm:p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 space-y-2.5">
+            <div class="text-xs font-extrabold text-slate-800 dark:text-slate-100">效期分級與作業門檻（天內）</div>
             <div class="grid grid-cols-3 gap-2 sm:gap-3">
               <div class="min-w-0">
-                <label for="setUrgentDays" class="text-[11px] font-bold text-orange-600 dark:text-orange-400 block mb-1 truncate">緊急/下架</label>
-                <input id="setUrgentDays" type="number" min="1" max="180" class="clinical-input w-full px-2.5 py-2 rounded-xl border border-orange-300/90 dark:border-orange-700/80 bg-white dark:bg-slate-900 text-sm font-mono font-bold text-slate-800 dark:text-slate-100" />
-                <p class="text-[10px] text-slate-400 mt-1 leading-tight">觸發屆期待下架</p>
+                <label for="setUrgentDays" class="text-[11px] font-bold text-orange-700 dark:text-orange-400 block mb-1 truncate">緊急/下架</label>
+                <input id="setUrgentDays" type="number" min="1" max="180" class="clinical-input w-full px-2.5 py-2 border border-orange-400 dark:border-orange-700 bg-white dark:bg-slate-900 text-sm font-mono font-bold text-slate-800 dark:text-slate-100" />
+                <p class="text-[10px] text-slate-500 mt-1 leading-tight">進入緊急待下架區間</p>
               </div>
               <div class="min-w-0">
-                <label for="setNearDays" class="text-[11px] font-bold text-amber-600 dark:text-amber-400 block mb-1 truncate">近效/貼標</label>
-                <input id="setNearDays" type="number" min="1" max="365" class="clinical-input w-full px-2.5 py-2 rounded-xl border border-amber-300/90 dark:border-amber-700/80 bg-white dark:bg-slate-900 text-sm font-mono font-bold text-slate-800 dark:text-slate-100" />
-                <p class="text-[10px] text-slate-400 mt-1 leading-tight">未貼標列待辦</p>
+                <label for="setNearDays" class="text-[11px] font-bold text-amber-700 dark:text-amber-400 block mb-1 truncate">近效/貼標</label>
+                <input id="setNearDays" type="number" min="1" max="365" class="clinical-input w-full px-2.5 py-2 border border-amber-400 dark:border-amber-700 bg-white dark:bg-slate-900 text-sm font-mono font-bold text-slate-800 dark:text-slate-100" />
+                <p class="text-[10px] text-slate-500 mt-1 leading-tight">未貼標列入急需待辦</p>
               </div>
               <div class="min-w-0">
-                <label for="setWatchDays" class="text-[11px] font-bold text-sky-600 dark:text-sky-400 block mb-1 truncate">注意/巡檢</label>
-                <input id="setWatchDays" type="number" min="1" max="730" class="clinical-input w-full px-2.5 py-2 rounded-xl border border-sky-300/90 dark:border-sky-700/80 bg-white dark:bg-slate-900 text-sm font-mono font-bold text-slate-800 dark:text-slate-100" />
-                <p class="text-[10px] text-slate-400 mt-1 leading-tight">提前掌握區間</p>
+                <label for="setWatchDays" class="text-[11px] font-bold text-sky-700 dark:text-sky-400 block mb-1 truncate">注意/巡檢</label>
+                <input id="setWatchDays" type="number" min="1" max="730" class="clinical-input w-full px-2.5 py-2 border border-sky-400 dark:border-sky-700 bg-white dark:bg-slate-900 text-sm font-mono font-bold text-slate-800 dark:text-slate-100" />
+                <p class="text-[10px] text-slate-500 mt-1 leading-tight">提前掌握巡檢區間</p>
               </div>
             </div>
           </div>
@@ -1012,26 +865,26 @@
 
         <!-- Tab 2: 排除特定藥碼 (疫苗 / 公費 / 雜訊) -->
         <div id="stab-blacklist" class="settings-panel hidden space-y-3.5">
-          <div class="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 space-y-2.5">
+          <div class="p-3.5 bg-amber-50/70 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <label class="flex items-start sm:items-center gap-2 text-xs font-extrabold text-amber-900 dark:text-amber-200 cursor-pointer min-w-0">
-                <input id="setAutoExcludeCDC" type="checkbox" class="w-4 h-4 rounded text-amber-600 mt-0.5 sm:mt-0 shrink-0 cursor-pointer" />
-                <span>自動排除批號含 <code class="px-1 py-0.5 rounded bg-amber-200/70 dark:bg-amber-900 font-mono">-CDC</code> 之公費疫苗/藥品</span>
+              <label class="flex items-start sm:items-center gap-2 text-xs font-extrabold text-amber-950 dark:text-amber-200 cursor-pointer min-w-0">
+                <input id="setAutoExcludeCDC" type="checkbox" class="w-4 h-4 text-amber-600 mt-0.5 sm:mt-0 shrink-0 cursor-pointer" />
+                <span>自動排除批號含 <code class="px-1 py-0.5 bg-amber-200/80 dark:bg-amber-900 font-mono">-CDC</code> 之公費疫苗/藥品</span>
               </label>
-              <button id="btnScanVaccines" type="button" class="w-full sm:w-auto px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
+              <button id="btnScanVaccines" type="button" class="w-full sm:w-auto px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
                 <i data-lucide="radar" class="w-3.5 h-3.5"></i> 智慧掃描疑似疫苗/公費藥碼
               </button>
             </div>
-            <p class="text-[11px] text-amber-800/80 dark:text-amber-300/80 leading-relaxed">
+            <p class="text-[11px] text-amber-900/80 dark:text-amber-300/80 leading-relaxed">
               疫苗或專案公費藥即使過期也不會循一般調劑架維護流程，可開啟上方規則或加入下方永久排除清單。
             </p>
             <!-- 掃描結果快速勾選區 -->
-            <div id="vaccineScanPanel" class="hidden pt-2 border-t border-amber-200 dark:border-amber-800 space-y-2">
+            <div id="vaccineScanPanel" class="hidden pt-2 border-t border-amber-300 dark:border-amber-800 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span id="vaccineScanTitle" class="font-bold text-amber-900 dark:text-amber-200"></span>
+                <span id="vaccineScanTitle" class="font-bold text-amber-950 dark:text-amber-200"></span>
                 <div class="flex items-center gap-2">
-                  <button id="btnSelectAllScanned" type="button" class="text-sky-600 hover:underline font-semibold cursor-pointer">全選</button>
-                  <button id="btnAddScannedToBlacklist" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold cursor-pointer">加入所選</button>
+                  <button id="btnSelectAllScanned" type="button" class="text-sky-700 hover:underline font-semibold cursor-pointer">全選</button>
+                  <button id="btnAddScannedToBlacklist" type="button" class="px-2.5 py-1 bg-slate-900 dark:bg-sky-600 text-white font-bold cursor-pointer">加入所選</button>
                 </div>
               </div>
               <div id="vaccineScanList" class="max-h-36 overflow-y-auto clinical-scrollbar grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]"></div>
@@ -1043,8 +896,8 @@
             <label for="inputAddExcludedCodes" class="text-xs font-bold block">新增排除藥碼（支援單筆或逗號、空白批次貼上）</label>
             <div class="flex gap-2 min-w-0">
               <input id="inputAddExcludedCodes" type="text" placeholder="例如：COV22, COV23, FLU36"
-                class="clinical-input flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-mono uppercase text-slate-800 dark:text-slate-100" />
-              <button id="btnAddExcludedCodes" type="button" class="px-3.5 sm:px-4 py-2 rounded-xl bg-slate-800 dark:bg-sky-600 hover:bg-slate-900 text-white text-xs font-bold shrink-0 cursor-pointer">加入清單</button>
+                class="clinical-input flex-1 min-w-0 px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-mono uppercase text-slate-800 dark:text-slate-100" />
+              <button id="btnAddExcludedCodes" type="button" class="px-3.5 sm:px-4 py-2 bg-slate-900 dark:bg-sky-600 hover:bg-slate-800 text-white text-xs font-bold shrink-0 cursor-pointer">加入清單</button>
             </div>
           </div>
 
@@ -1054,18 +907,18 @@
               <span class="text-xs font-bold text-slate-700 dark:text-slate-200">目前已排除藥碼清單（<span id="excludedListCount">0</span> 個）</span>
               <button id="btnClearExcludedCodes" type="button" class="text-[11px] text-rose-600 hover:underline font-semibold cursor-pointer">清空排除清單</button>
             </div>
-            <div id="excludedTagsContainer" class="min-h-[76px] max-h-48 overflow-y-auto clinical-scrollbar p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-wrap gap-1.5 content-start">
+            <div id="excludedTagsContainer" class="min-h-[76px] max-h-48 overflow-y-auto clinical-scrollbar p-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 flex flex-wrap gap-1.5 content-start">
               <!-- JS 動態渲染 -->
             </div>
           </div>
         </div>
 
-        <!-- Tab 3: Google Sheets 雲端同步 -->
+        <!-- Tab 3: Google Sheets 雲端同步與後端郵件提醒唯讀狀態 -->
         <div id="stab-cloud" class="settings-panel hidden space-y-3.5">
-          <div class="p-3.5 rounded-xl bg-sky-50/80 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/60 text-xs text-sky-900 dark:text-sky-200 space-y-1">
+          <div class="p-3.5 bg-sky-50/80 dark:bg-sky-950/30 border border-sky-300 dark:border-sky-800 text-xs text-sky-950 dark:text-sky-200 space-y-1">
             <div class="font-extrabold flex items-center gap-1.5"><i data-lucide="cloud" class="w-4 h-4 shrink-0"></i> <span>選配功能：串接 Google Sheets 多人協作同步</span></div>
-            <p class="leading-relaxed text-[11px] text-sky-800/90 dark:text-sky-300/90">
-              單人使用無須設定即可離線運作；若多位藥師需共享<b>貼標/下架紀錄、排除藥碼與最新效期檔</b>，部署 <code class="font-mono px-1 rounded bg-sky-200/70 dark:bg-sky-900">Code.gs</code> 並貼上 Web App 網址即可。
+            <p class="leading-relaxed text-[11px] text-sky-900/90 dark:text-sky-300/90">
+              單人使用無須設定即可離線運作；若多位藥師需共享<b>貼標/下架紀錄、排除藥碼與最新效期檔</b>，部署新版 <code class="font-mono px-1 bg-sky-200/80 dark:bg-sky-900">Code.gs</code> 並貼上 Web App 網址即可。
             </p>
           </div>
 
@@ -1073,109 +926,146 @@
             <div class="min-w-0">
               <label for="setGasUrl" class="text-xs font-bold block mb-1">Google Apps Script Web App URL</label>
               <input id="setGasUrl" type="url" placeholder="https://script.google.com/macros/s/xxxxx/exec"
-                class="clinical-input w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-mono text-slate-800 dark:text-slate-100" />
+                class="clinical-input w-full px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-mono text-slate-800 dark:text-slate-100" />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="min-w-0">
                 <label for="setGasToken" class="text-xs font-bold block mb-1">存取金鑰 Token（選填）</label>
                 <input id="setGasToken" type="password" placeholder="藥局自訂同步密碼（建議設定）"
-                  class="clinical-input w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-mono text-slate-800 dark:text-slate-100" />
+                  class="clinical-input w-full px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-mono text-slate-800 dark:text-slate-100" />
               </div>
               <div class="flex flex-col justify-end space-y-2 pb-0.5">
                 <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
-                  <input id="setGasAutoSync" type="checkbox" class="w-4 h-4 rounded text-sky-600 shrink-0 cursor-pointer" />
+                  <input id="setGasAutoSync" type="checkbox" class="w-4 h-4 text-sky-600 shrink-0 cursor-pointer" />
                   <span>開啟網頁時自動從雲端拉取進度</span>
                 </label>
                 <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
-                  <input id="setGasSyncInventory" type="checkbox" class="w-4 h-4 rounded text-sky-600 shrink-0 cursor-pointer" />
+                  <input id="setGasSyncInventory" type="checkbox" class="w-4 h-4 text-sky-600 shrink-0 cursor-pointer" />
                   <span>同步效期與精簡基本檔</span>
                 </label>
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 pt-1">
-              <button id="btnGasTest" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold cursor-pointer text-center">測試連線</button>
-              <button id="btnGasPull" type="button" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+              <button id="btnGasTest" type="button" class="px-3.5 py-2 border border-slate-400 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold cursor-pointer text-center">測試連線</button>
+              <button id="btnGasPull" type="button" class="px-3.5 py-2 bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
                 <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i> 從雲端拉取合併
               </button>
-              <button id="btnGasPush" type="button" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+              <button id="btnGasPush" type="button" class="px-3.5 py-2 bg-slate-900 dark:bg-sky-600 hover:bg-slate-800 dark:hover:bg-sky-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
                 <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> 立即上傳同步至雲端
               </button>
             </div>
-            <div id="gasSyncLog" class="hidden p-3 rounded-xl text-xs font-mono break-all"></div>
+            <div id="gasSyncLog" class="hidden p-3 text-xs font-mono break-all border"></div>
+          </div>
+
+          <!-- 後端自動郵件提醒唯讀狀態區（前端無法操控開關） -->
+          <div class="p-3.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-300 dark:border-slate-700 border-l-4 border-l-slate-900 dark:border-l-sky-500 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <i data-lucide="mail-warning" class="w-4 h-4 text-slate-700 dark:text-sky-400 shrink-0"></i>
+                <span>後端自動郵件提醒狀態（唯讀）</span>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600">
+                <i data-lucide="lock" class="w-3 h-3"></i> 僅後端試算表可操控
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
+              <div class="p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <div class="text-slate-500 dark:text-slate-400">發送總開關</div>
+                <div id="emailStatusSwitch" class="font-mono font-extrabold text-slate-800 dark:text-slate-100 mt-0.5">尚未同步 / 預設關閉</div>
+              </div>
+              <div class="p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <div class="text-slate-500 dark:text-slate-400">每日排程</div>
+                <div id="emailStatusTrigger" class="font-mono font-extrabold text-slate-800 dark:text-slate-100 mt-0.5">-</div>
+              </div>
+              <div class="p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 col-span-2 sm:col-span-1">
+                <div class="text-slate-500 dark:text-slate-400">啟用收件信箱數</div>
+                <div id="emailStatusRecipients" class="font-mono font-extrabold text-slate-800 dark:text-slate-100 mt-0.5">-</div>
+              </div>
+            </div>
+
+            <div id="emailStatusLastRun" class="text-[11px] font-mono text-slate-600 dark:text-slate-400">
+              最近檢查：尚未取得後端郵件狀態（請點「測試連線」或「從雲端拉取合併」更新）
+            </div>
+
+            <div class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed pt-2 border-t border-slate-200 dark:border-slate-700 space-y-1">
+              <div><b>提醒規則：</b>&lt;30 天首發（未貼標持續提醒，貼標後停止）／ &lt;3 天再次提醒下架（下架後停止）／ 已過期持續提醒至下架為止。</div>
+              <div><b>後端操控方式：</b>本功能預設<b>關閉</b>，請由管理員登入後端 Google 試算表，於 <code class="font-mono px-1 bg-slate-200 dark:bg-slate-700">EmailControl</code> 控制項表單填入多筆收件信箱、切換總開關，並於試算表上方選單「📬 近效期郵件監控」啟用每日自動排程。</div>
+            </div>
           </div>
         </div>
 
         <!-- Tab 4: 備份與資料維護 -->
         <div id="stab-maintenance" class="settings-panel hidden space-y-3.5">
-          <div class="p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5">
+          <div class="p-3.5 sm:p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 space-y-2.5">
             <div class="text-xs font-extrabold">本機完整備份 / 跨電腦轉移 (JSON)</div>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">隨時匯出 JSON 備份檔（含設定、排除清單與所有貼標/下架紀錄），換機直接匯入即可無縫銜接。</p>
             <div class="grid grid-cols-1 sm:flex sm:flex-wrap gap-2">
-              <button id="btnBackupJson" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+              <button id="btnBackupJson" type="button" class="px-3.5 py-2 bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
                 <i data-lucide="save" class="w-3.5 h-3.5"></i> 下載 JSON 備份檔
               </button>
-              <label class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+              <label class="px-3.5 py-2 border border-slate-400 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
                 <i data-lucide="folder-open" class="w-3.5 h-3.5"></i> 還原 JSON 備份檔
                 <input id="fileInputBackup" type="file" accept=".json" class="hidden" />
               </label>
             </div>
           </div>
 
-          <div class="p-3.5 sm:p-4 rounded-xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/60 space-y-2.5">
+          <div class="p-3.5 sm:p-4 bg-rose-50/60 dark:bg-rose-950/20 border border-rose-300 dark:border-rose-900 space-y-2.5">
             <div class="text-xs font-extrabold text-rose-800 dark:text-rose-300">精細資料清理（皆需二次確認）</div>
-            <p class="text-[11px] text-rose-700/80 dark:text-rose-300/80 leading-relaxed">
+            <p class="text-[11px] text-rose-700/90 dark:text-rose-300/80 leading-relaxed">
               定期更新檔案時<b>無須先清除</b>，直接點「匯入 Excel」即可安全覆蓋並保留處理紀錄。僅在需重置測試資料時使用：
             </p>
             <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
-              <button id="btnClearExpiryOnly" type="button" class="px-3 py-2 rounded-xl border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-xs font-bold cursor-pointer text-center">僅清除效期清單</button>
-              <button id="btnClearMasterOnly" type="button" class="px-3 py-2 rounded-xl border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-xs font-bold cursor-pointer text-center">僅清除基本檔</button>
-              <button id="btnPruneArchived" type="button" class="px-3 py-2 rounded-xl border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-xs font-bold cursor-pointer text-center">清理歷史封存</button>
-              <button id="btnResetSettings" type="button" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer text-center">恢復預設參數</button>
+              <button id="btnClearExpiryOnly" type="button" class="px-3 py-2 border border-rose-400 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-xs font-bold cursor-pointer text-center">僅清除效期清單</button>
+              <button id="btnClearMasterOnly" type="button" class="px-3 py-2 border border-rose-400 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-xs font-bold cursor-pointer text-center">僅清除基本檔</button>
+              <button id="btnPruneArchived" type="button" class="px-3 py-2 border border-rose-400 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-xs font-bold cursor-pointer text-center">清理歷史封存</button>
+              <button id="btnResetSettings" type="button" class="px-3 py-2 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold cursor-pointer text-center">恢復預設參數</button>
             </div>
           </div>
         </div>
 
       </div>
 
-      <div class="px-4 sm:px-5 py-3 bg-slate-50/90 dark:bg-slate-800/70 border-t border-slate-200 dark:border-slate-800 flex justify-end shrink-0">
-        <button data-close="modalSettings" type="button" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer transition">儲存並關閉</button>
+      <div class="px-4 sm:px-5 py-3 bg-slate-100 dark:bg-slate-800/80 border-t border-slate-300 dark:border-slate-700 flex justify-end shrink-0">
+        <button data-close="modalSettings" type="button" class="w-full sm:w-auto px-4 py-2 bg-slate-900 dark:bg-sky-600 hover:bg-slate-800 dark:hover:bg-sky-700 text-white text-xs font-bold cursor-pointer transition">儲存並關閉</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== MODAL 3：單筆作業詳情與備註編輯 ==================== -->
-  <div id="modalNote" class="no-print hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl w-full max-w-lg max-h-[92dvh] flex flex-col overflow-hidden animate-fade">
-      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+  <div id="modalNote" class="no-print hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+    <div class="swiss-modal-card bg-white dark:bg-slate-900 w-full max-w-lg max-h-[92dvh] flex flex-col overflow-hidden animate-fade">
+      <div class="px-4 sm:px-5 py-3.5 bg-slate-900 dark:bg-slate-950 text-white border-b border-slate-700 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+          <div class="w-8 h-8 bg-indigo-600 text-white flex items-center justify-center shrink-0">
             <i data-lucide="clipboard-pen-line" class="w-4 h-4"></i>
           </div>
           <div class="min-w-0">
-            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">作業註記與同藥批號</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">編輯貼標、下架狀態與交班備註</p>
+            <h3 class="text-sm sm:text-base font-extrabold text-white truncate">作業註記與同藥批號</h3>
+            <p class="text-[11px] text-slate-300 truncate">編輯貼標、下架狀態與交班備註</p>
           </div>
         </div>
-        <button data-close="modalNote" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 shrink-0 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button data-close="modalNote" type="button" class="p-1.5 hover:bg-slate-800 text-slate-300 hover:text-white shrink-0 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
       <div class="p-4 sm:p-5 overflow-y-auto clinical-scrollbar flex-1 min-h-0 space-y-3.5">
-        <div id="noteDrugInfo" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 text-xs space-y-1"></div>
+        <div id="noteDrugInfo" class="p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-300 dark:border-slate-700 text-xs space-y-1"></div>
 
         <div class="grid grid-cols-2 gap-2.5">
-          <label class="p-2.5 sm:p-3 rounded-xl border border-slate-300/90 dark:border-slate-700 flex items-center gap-2 cursor-pointer hover:bg-indigo-50/50 dark:hover:bg-indigo-950/20 min-w-0">
-            <input id="noteLabeled" type="checkbox" class="w-4 h-4 rounded text-indigo-600 shrink-0 cursor-pointer" />
+          <label class="p-2.5 sm:p-3 border border-slate-300 dark:border-slate-700 flex items-center gap-2 cursor-pointer hover:bg-indigo-50/50 dark:hover:bg-indigo-950/20 min-w-0">
+            <input id="noteLabeled" type="checkbox" class="w-4 h-4 text-indigo-600 shrink-0 cursor-pointer" />
             <div class="min-w-0">
               <div class="text-xs font-bold text-indigo-700 dark:text-indigo-400 truncate">已完成貼標</div>
-              <div id="noteLabeledAt" class="text-[10px] text-slate-400 truncate">尚未貼標</div>
+              <div id="noteLabeledAt" class="text-[10px] text-slate-500 truncate">尚未貼標</div>
             </div>
           </label>
-          <label class="p-2.5 sm:p-3 rounded-xl border border-slate-300/90 dark:border-slate-700 flex items-center gap-2 cursor-pointer hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 min-w-0">
-            <input id="noteRemoved" type="checkbox" class="w-4 h-4 rounded text-emerald-600 shrink-0 cursor-pointer" />
+          <label class="p-2.5 sm:p-3 border border-slate-300 dark:border-slate-700 flex items-center gap-2 cursor-pointer hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 min-w-0">
+            <input id="noteRemoved" type="checkbox" class="w-4 h-4 text-emerald-600 shrink-0 cursor-pointer" />
             <div class="min-w-0">
               <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400 truncate">已完成下架</div>
-              <div id="noteRemovedAt" class="text-[10px] text-slate-400 truncate">尚未下架</div>
+              <div id="noteRemovedAt" class="text-[10px] text-slate-500 truncate">尚未下架</div>
             </div>
           </label>
         </div>
@@ -1183,11 +1073,11 @@
         <div class="space-y-1.5">
           <label class="text-xs font-bold block">快捷處置標籤</label>
           <div class="flex flex-wrap gap-1.5 text-[11px]">
-            <button type="button" class="quick-note-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-sky-50 hover:border-sky-300 dark:hover:bg-sky-900/40 cursor-pointer transition">已貼紅標移前排</button>
-            <button type="button" class="quick-note-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-sky-50 hover:border-sky-300 dark:hover:bg-sky-900/40 cursor-pointer transition">已通知藥庫/廠商換貨</button>
-            <button type="button" class="quick-note-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-sky-50 hover:border-sky-300 dark:hover:bg-sky-900/40 cursor-pointer transition">實盤已耗盡(帳面未扣)</button>
-            <button type="button" class="quick-note-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-sky-50 hover:border-sky-300 dark:hover:bg-sky-900/40 cursor-pointer transition">已下架置退貨區</button>
-            <button type="button" class="quick-note-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-sky-50 hover:border-sky-300 dark:hover:bg-sky-900/40 cursor-pointer transition">已辦理報廢</button>
+            <button type="button" class="quick-note-btn px-2.5 py-1 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 hover:bg-slate-900 hover:text-white dark:hover:bg-sky-600 cursor-pointer transition">已貼紅標移前排</button>
+            <button type="button" class="quick-note-btn px-2.5 py-1 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 hover:bg-slate-900 hover:text-white dark:hover:bg-sky-600 cursor-pointer transition">已通知藥庫/廠商換貨</button>
+            <button type="button" class="quick-note-btn px-2.5 py-1 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 hover:bg-slate-900 hover:text-white dark:hover:bg-sky-600 cursor-pointer transition">實盤已耗盡(帳面未扣)</button>
+            <button type="button" class="quick-note-btn px-2.5 py-1 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 hover:bg-slate-900 hover:text-white dark:hover:bg-sky-600 cursor-pointer transition">已下架置退貨區</button>
+            <button type="button" class="quick-note-btn px-2.5 py-1 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 hover:bg-slate-900 hover:text-white dark:hover:bg-sky-600 cursor-pointer transition">已辦理報廢</button>
           </div>
         </div>
 
@@ -1195,12 +1085,12 @@
           <div class="sm:col-span-2 min-w-0">
             <label for="noteText" class="text-xs font-bold block mb-1">處置備註</label>
             <input id="noteText" type="text" placeholder="輸入退貨單號、實盤數量或交班說明..."
-              class="clinical-input w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-100" />
+              class="clinical-input w-full px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-100" />
           </div>
           <div class="min-w-0">
             <label for="noteOperator" class="text-xs font-bold block mb-1">經手藥師</label>
             <input id="noteOperator" type="text" placeholder="姓名/代號"
-              class="clinical-input w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-100" />
+              class="clinical-input w-full px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-100" />
           </div>
         </div>
 
@@ -1211,62 +1101,72 @@
         </div>
       </div>
 
-      <div class="px-4 sm:px-5 py-3 bg-slate-50/90 dark:bg-slate-800/70 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <button id="btnNoteExcludeCode" type="button" class="text-xs font-semibold text-slate-500 hover:text-rose-600 flex items-center gap-1 cursor-pointer">
+      <div class="px-4 sm:px-5 py-3 bg-slate-100 dark:bg-slate-800/80 border-t border-slate-300 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button id="btnNoteExcludeCode" type="button" class="text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-rose-600 flex items-center gap-1 cursor-pointer">
           <i data-lucide="eye-off" class="w-3.5 h-3.5"></i> <span>永久排除此藥碼</span>
         </button>
         <div class="flex items-center gap-2 ml-auto">
-          <button data-close="modalNote" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-bold cursor-pointer">取消</button>
-          <button id="btnSaveNote" type="button" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">儲存註記</button>
+          <button data-close="modalNote" type="button" class="px-3.5 py-2 border border-slate-400 dark:border-slate-600 text-xs font-bold cursor-pointer">取消</button>
+          <button id="btnSaveNote" type="button" class="px-4 py-2 bg-slate-900 dark:bg-sky-600 hover:bg-slate-800 dark:hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">儲存註記</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL 4：操作說明與 HIS 匯出教學 ==================== -->
-  <div id="modalHelp" class="no-print hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl w-full max-w-2xl max-h-[92dvh] flex flex-col overflow-hidden animate-fade">
-      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+  <!-- ==================== MODAL 4：操作說明與藥局作業 SOP ==================== -->
+  <div id="modalHelp" class="no-print hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+    <div class="swiss-modal-card bg-white dark:bg-slate-900 w-full max-w-2xl max-h-[92dvh] flex flex-col overflow-hidden animate-fade">
+      <div class="px-4 sm:px-5 py-3.5 bg-slate-900 dark:bg-slate-950 text-white border-b border-slate-700 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-teal-100 dark:bg-teal-900/50 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+          <div class="w-8 h-8 bg-teal-600 text-white flex items-center justify-center shrink-0">
             <i data-lucide="book-open-check" class="w-4 h-4"></i>
           </div>
           <div class="min-w-0">
-            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">系統操作說明與藥局作業 SOP</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">HIS 匯出步驟、兩階段防漏管理與定期更新原則</p>
+            <h3 class="text-sm sm:text-base font-extrabold text-white truncate">系統操作說明與藥局作業 SOP</h3>
+            <p class="text-[11px] text-slate-300 truncate">HIS 匯出步驟、兩階段作業、定期更新與後端郵件自動提醒規範</p>
           </div>
         </div>
-        <button data-close="modalHelp" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 shrink-0 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button data-close="modalHelp" type="button" class="p-1.5 hover:bg-slate-800 text-slate-300 hover:text-white shrink-0 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div class="p-4 sm:p-5 overflow-y-auto clinical-scrollbar flex-1 min-h-0 space-y-3.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-        <div class="p-3.5 rounded-xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/60">
-          <h4 class="font-extrabold text-sky-900 dark:text-sky-200 mb-1.5">1. 如何從醫院系統匯出檔案？</h4>
+      <div class="p-4 sm:p-5 overflow-y-auto clinical-scrollbar flex-1 min-h-0 space-y-3 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+        <div class="p-3.5 bg-sky-50/70 dark:bg-sky-950/30 border border-sky-300 dark:border-sky-800 border-l-4 border-l-sky-600">
+          <h4 class="font-extrabold text-sky-950 dark:text-sky-200 mb-1.5">1. 如何從醫院系統匯出檔案？</h4>
           <ul class="list-disc pl-4 space-y-1">
             <li><b>效期查詢資料</b>：藥品庫存系統 → 院部藥局 → 查詢與列印 → 效期查詢 → 直接按「查詢」→「匯出」，將 <code class="font-mono">.xls</code> 直接上傳本網頁即可。</li>
             <li><b>藥品基本檔清單</b>：門診藥局管理系統 → 查詢作業 → 藥品基本檔查詢清單 (PHRQ060) →「匯出」時勾選「使用註記」、「藥品調劑特性」。</li>
           </ul>
         </div>
-        <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60">
-          <h4 class="font-extrabold text-emerald-900 dark:text-emerald-200 mb-1.5">2. 兩階段防漏管理流程（貼標 → 下架）</h4>
+        <div class="p-3.5 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 border-l-4 border-l-emerald-600">
+          <h4 class="font-extrabold text-emerald-950 dark:text-emerald-200 mb-1.5">2. 兩階段效期維護作業流程（貼標 → 下架）</h4>
           <ul class="list-disc pl-4 space-y-1">
-            <li><b>階段一（近效期 31~90 天）</b>：系統自動將未貼標品項列入「急需待辦」，巡檢貼紅/黃標後點選<b>貼標</b>。</li>
-            <li><b>階段二（緊急 ≤30 天 / 已過期）</b>：即使先前已貼標，倒數進入下架門檻時自動亮起<b>屆期待下架</b>警告，完成後點選<b>下架</b>即結案。</li>
+            <li><b>階段一（近效期 31~90 天）</b>：系統自動將未貼標品項列入「急需待辦」，巡檢貼妥近效期紅/黃標後，於網頁點選<b>貼標</b>並同步雲端。</li>
+            <li><b>階段二（緊急 ≤30 天 / 已過期）</b>：尚未下架的緊急與過期品項會自動歸類至「急需待辦」及對應狀態卡片；完成實體下架處理後，點選<b>下架</b>即完成結案。</li>
           </ul>
         </div>
-        <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60">
-          <h4 class="font-extrabold text-amber-900 dark:text-amber-200 mb-1.5">3. 每 3~6 個月重新上傳檔案會怎樣？</h4>
+        <div class="p-3.5 bg-amber-50/70 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 border-l-4 border-l-amber-600">
+          <h4 class="font-extrabold text-amber-950 dark:text-amber-200 mb-1.5">3. 每 3~6 個月重新上傳檔案會怎樣？</h4>
           <p>直接點「匯入 Excel」上傳新檔即可，<b>無須先清除</b>！系統採三層分離架構，既有的<b>貼標/下架紀錄</b>與<b>排除藥碼設定</b>都會完整繼承，已耗盡批號自動轉入「歷史封存」。</p>
         </div>
+        <div class="p-3.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-300 dark:border-slate-700 border-l-4 border-l-slate-900 dark:border-l-sky-500 space-y-1.5">
+          <h4 class="font-extrabold text-slate-900 dark:text-white">4. 近效期自動郵件提醒機制與後端權限控管</h4>
+          <ul class="list-disc pl-4 space-y-1">
+            <li><b>階段一（&lt; 30 天）</b>：進入 30 天內自動發送一次郵件提醒；若該批號<b>尚未貼標</b>，每日將持續提醒，於本系統點選<b>貼標</b>並同步後即停止提醒（若進入前已貼標，則僅通知一次）。</li>
+            <li><b>階段二（&lt; 3 天）</b>：距離效期不足 3 天時，系統會再次發送下架提醒郵件；完成並標記<b>下架</b>後即不再提醒。</li>
+            <li><b>階段三（已過期）</b>：凡已過期且尚未下架之藥品，將每日持續發送警示郵件，直至完成<b>下架</b>結案為止。</li>
+            <li><b>後端控管原則（預設關閉）</b>：郵件自動提醒功能<b>預設為關閉</b>，且開關與多筆收件信箱清單<b>僅能於後端 Google 試算表「EmailControl（郵件提醒控制表單）」中操控</b>，前端網頁僅供唯讀檢視狀態。管理員可於試算表上方選單「📬 近效期郵件監控」設定每日自動排程、預覽名單或寄送測試信。</li>
+          </ul>
+        </div>
       </div>
-      <div class="px-4 sm:px-5 py-3 bg-slate-50/90 dark:bg-slate-800/70 border-t border-slate-200 dark:border-slate-800 flex justify-end shrink-0">
-        <button data-close="modalHelp" type="button" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-800 dark:bg-sky-600 text-white text-xs font-bold cursor-pointer">我知道了</button>
+      <div class="px-4 sm:px-5 py-3 bg-slate-100 dark:bg-slate-800/80 border-t border-slate-300 dark:border-slate-700 flex items-center justify-between gap-2 shrink-0">
+        <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">製作者 :其仁藥師</span>
+        <button data-close="modalHelp" type="button" class="px-4 py-2 bg-slate-900 dark:bg-sky-600 hover:bg-slate-800 dark:hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">我知道了</button>
       </div>
     </div>
   </div>
 
-  <!-- 回到頂部浮動鈕 (長列表快速返回篩選區) -->
+  <!-- 回到頂部浮動鈕 (瑞士直角按鈕) -->
   <button id="btnBackToTop" type="button" title="回到頂部"
-    class="no-print hidden fixed bottom-5 right-3.5 sm:right-5 z-30 w-10 h-10 rounded-full bg-slate-900/90 dark:bg-sky-600 text-white shadow-lg border border-white/15 flex items-center justify-center hover:scale-105 active:scale-95 transition cursor-pointer">
+    class="no-print hidden fixed bottom-5 right-3.5 sm:right-5 z-30 w-10 h-10 bg-slate-900 dark:bg-sky-600 text-white border border-slate-700 dark:border-sky-400 flex items-center justify-center hover:bg-slate-800 transition cursor-pointer">
     <i data-lucide="arrow-up" class="w-4 h-4"></i>
   </button>
 
@@ -1360,6 +1260,7 @@
     cloudPushTimer: null,
     isInitialCloudLoading: true,
     cloudLoadSkipped: false,
+    emailAlertStatus: null,
   };
 
   // ===========================================================================
@@ -2266,12 +2167,30 @@
     document.getElementById('kpiTodo').textContent = st.todo.toLocaleString();
     document.getElementById('kpiTodoSub').textContent = st.todo > 0 ? `待下${st.expiredUnremoved + st.urgentUnremoved} · 待貼${st.nearUnlabeled}` : '待辦已完成';
 
-    document.getElementById('kpiExpired').textContent = st.expired.toLocaleString();
-    document.getElementById('kpiExpiredSub').textContent = `未下架 ${st.expiredUnremoved} 筆`;
+    const expiredRemoved = Math.max(0, st.expired - st.expiredUnremoved);
+    const kpiExpiredEl = document.getElementById('kpiExpired');
+    kpiExpiredEl.textContent = st.expiredUnremoved.toLocaleString();
+    kpiExpiredEl.classList.toggle('text-rose-600', st.expiredUnremoved > 0);
+    kpiExpiredEl.classList.toggle('dark:text-rose-400', st.expiredUnremoved > 0);
+    kpiExpiredEl.classList.toggle('text-slate-400', st.expiredUnremoved === 0);
+    kpiExpiredEl.classList.toggle('dark:text-slate-500', st.expiredUnremoved === 0);
+    document.getElementById('kpiExpiredSub').textContent =
+      st.expiredUnremoved > 0
+        ? (expiredRemoved > 0 ? `待下架 · 已下 ${expiredRemoved} 筆` : '待立即下架')
+        : (expiredRemoved > 0 ? `皆已下架 (${expiredRemoved}筆)` : '無過期品項');
 
-    document.getElementById('kpiUrgentTitle').textContent = `緊急 ≤${s.urgentDays}天`;
-    document.getElementById('kpiUrgent').textContent = st.urgent.toLocaleString();
-    document.getElementById('kpiUrgentSub').textContent = `未下架 ${st.urgentUnremoved} 筆`;
+    const urgentRemoved = Math.max(0, st.urgent - st.urgentUnremoved);
+    document.getElementById('kpiUrgentTitle').innerHTML = `緊急 ≤${s.urgentDays}天<span class="hidden sm:inline">（未下架）</span>`;
+    const kpiUrgentEl = document.getElementById('kpiUrgent');
+    kpiUrgentEl.textContent = st.urgentUnremoved.toLocaleString();
+    kpiUrgentEl.classList.toggle('text-orange-600', st.urgentUnremoved > 0);
+    kpiUrgentEl.classList.toggle('dark:text-orange-400', st.urgentUnremoved > 0);
+    kpiUrgentEl.classList.toggle('text-slate-400', st.urgentUnremoved === 0);
+    kpiUrgentEl.classList.toggle('dark:text-slate-500', st.urgentUnremoved === 0);
+    document.getElementById('kpiUrgentSub').textContent =
+      st.urgentUnremoved > 0
+        ? (urgentRemoved > 0 ? `待下架 · 已下 ${urgentRemoved} 筆` : '待儘速下架')
+        : (urgentRemoved > 0 ? `皆已下架 (${urgentRemoved}筆)` : '無緊急品項');
 
     document.getElementById('kpiNearTitle').textContent = `近效 ${s.urgentDays + 1}~${s.nearDays}`;
     document.getElementById('kpiNear').textContent = st.near.toLocaleString();
@@ -2281,25 +2200,24 @@
     document.getElementById('kpiTotal').textContent = st.total.toLocaleString();
     document.getElementById('kpiRemovedSub').textContent = `已下架 ${st.removedActive} 筆`;
 
-    // 高亮目前選中的 KPI 卡與分頁籤（維持固定邊框寬度，避免位移與裁切）
+    // 高亮目前選中的 KPI 卡與分頁籤（瑞士無圓角高對比樣式）
     document.querySelectorAll('.kpi-card').forEach((card) => {
       const active = card.dataset.kpi === state.activeFilter;
       card.classList.toggle('kpi-active', active);
-      card.classList.toggle('border-slate-200/90', !active);
-      card.classList.toggle('dark:border-slate-800', !active);
-      card.classList.toggle('bg-sky-50/40', active);
-      card.classList.toggle('dark:bg-sky-950/20', active);
+      card.classList.toggle('bg-slate-50', active);
+      card.classList.toggle('bg-white', !active);
+      card.classList.toggle('dark:bg-slate-800', active);
+      card.classList.toggle('dark:bg-slate-900', !active);
     });
 
     document.querySelectorAll('.view-tab').forEach((btn) => {
       const active = btn.dataset.tab === state.activeFilter;
-      btn.classList.toggle('bg-white', active);
-      btn.classList.toggle('dark:bg-slate-900', active);
-      btn.classList.toggle('text-sky-600', active);
-      btn.classList.toggle('dark:text-sky-400', active);
-      btn.classList.toggle('shadow-xs', active);
-      btn.classList.toggle('text-slate-500', !active);
-      btn.classList.toggle('dark:text-slate-400', !active);
+      btn.classList.toggle('bg-slate-900', active);
+      btn.classList.toggle('dark:bg-sky-600', active);
+      btn.classList.toggle('text-white', active);
+      btn.classList.toggle('text-slate-600', !active);
+      btn.classList.toggle('dark:text-slate-300', !active);
+      btn.classList.toggle('hover:text-slate-900', !active);
     });
 
     // 雲端同步狀態燈
@@ -2387,48 +2305,43 @@
         cardAccent = 'border-l-emerald-500';
       }
 
-      // 效期狀態徽章
+      // 效期狀態徽章（瑞士無圓角高對比方塊標籤）
       let statusBadge = '';
       if (item.isArchived) {
-        statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300">已耗盡封存</span>`;
+        statusBadge = `<span class="inline-flex items-center px-2 py-0.5 text-[11px] font-bold bg-slate-200 text-slate-700 border border-slate-300 dark:bg-slate-700 dark:text-slate-300 dark:border-slate-600">已耗盡封存</span>`;
       } else if (item.tier === 'expired') {
-        statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white shadow-xs">${escapeHtml(item.statusLabel)}</span>`;
+        statusBadge = `<span class="inline-flex items-center px-2 py-0.5 text-[11px] font-bold bg-rose-600 text-white border border-rose-700">${escapeHtml(item.statusLabel)}</span>`;
       } else if (item.tier === 'urgent') {
-        statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-orange-500 text-white">${escapeHtml(item.statusLabel)}</span>`;
+        statusBadge = `<span class="inline-flex items-center px-2 py-0.5 text-[11px] font-bold bg-orange-600 text-white border border-orange-700">${escapeHtml(item.statusLabel)}</span>`;
       } else if (item.tier === 'near') {
-        statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-300 text-amber-950">${escapeHtml(item.statusLabel)}</span>`;
+        statusBadge = `<span class="inline-flex items-center px-2 py-0.5 text-[11px] font-bold bg-amber-300 text-amber-950 border border-amber-400">${escapeHtml(item.statusLabel)}</span>`;
       } else if (item.tier === 'watch') {
-        statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800 dark:bg-sky-900/60 dark:text-sky-200">${escapeHtml(item.statusLabel)}</span>`;
+        statusBadge = `<span class="inline-flex items-center px-2 py-0.5 text-[11px] font-bold bg-sky-100 text-sky-900 border border-sky-300 dark:bg-sky-900/60 dark:text-sky-200 dark:border-sky-700">${escapeHtml(item.statusLabel)}</span>`;
       } else {
-        statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">${escapeHtml(item.statusLabel)}</span>`;
+        statusBadge = `<span class="inline-flex items-center px-2 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800">${escapeHtml(item.statusLabel)}</span>`;
       }
 
-      // 升級警示：已貼標但已屆下架期
-      const escalateTag = item.isEscalatedRemoval
-        ? `<div class="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-900/70 text-rose-700 dark:text-rose-200 text-[10px] font-extrabold animate-pulse">已貼標，屆期待下架！</div>`
-        : '';
-
-      // 剩餘天數顏色與手機版天數膠囊
+      // 剩餘天數顏色與手機版天數標籤
       let daysClass = 'text-slate-600 dark:text-slate-300';
-      let daysPillClass = 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+      let daysPillClass = 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-300 dark:border-slate-700';
       if (item.remainDays < 0) {
         daysClass = 'text-rose-600 dark:text-rose-400 font-extrabold';
-        daysPillClass = 'bg-rose-100 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300 border-rose-200 dark:border-rose-800';
+        daysPillClass = 'bg-rose-100 text-rose-800 dark:bg-rose-950/80 dark:text-rose-300 border-rose-300 dark:border-rose-800';
       } else if (item.remainDays <= state.settings.urgentDays) {
         daysClass = 'text-orange-600 dark:text-orange-400 font-extrabold';
-        daysPillClass = 'bg-orange-100 text-orange-700 dark:bg-orange-950/80 dark:text-orange-300 border-orange-200 dark:border-orange-800';
+        daysPillClass = 'bg-orange-100 text-orange-800 dark:bg-orange-950/80 dark:text-orange-300 border-orange-300 dark:border-orange-800';
       } else if (item.remainDays <= state.settings.nearDays) {
         daysClass = 'text-amber-600 dark:text-amber-400 font-bold';
-        daysPillClass = 'bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300 border-amber-200 dark:border-amber-800';
+        daysPillClass = 'bg-amber-100 text-amber-900 dark:bg-amber-950/80 dark:text-amber-300 border-amber-300 dark:border-amber-800';
       }
 
       // 貼標 / 下架按鈕樣式
       const labelBtnClass = log.labeled
-        ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-indigo-400 hover:text-indigo-600';
+        ? 'bg-indigo-700 text-white border-indigo-700'
+        : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-indigo-500 hover:text-indigo-700';
       const removeBtnClass = log.removed
-        ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-emerald-500 hover:text-emerald-600';
+        ? 'bg-emerald-700 text-white border-emerald-700'
+        : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-emerald-600 hover:text-emerald-700';
 
       const noteMeta = [];
       if (log.labeledAt) noteMeta.push(`貼:${formatLogDate(log.labeledAt, true)}`);
@@ -2443,40 +2356,39 @@
       desktopHtml.push(`
         <tr class="${rowBg} transition-colors" data-key="${escapeHtml(item.key)}">
           <td class="no-print py-2.5 px-3 text-center">
-            <input type="checkbox" class="row-checkbox rounded border-slate-300 dark:border-slate-600 text-sky-600 focus:ring-0 cursor-pointer" data-key="${escapeHtml(item.key)}" ${checked} />
+            <input type="checkbox" class="row-checkbox border-slate-400 dark:border-slate-600 text-sky-600 focus:ring-0 cursor-pointer" data-key="${escapeHtml(item.key)}" ${checked} />
           </td>
-          <td class="py-2.5 px-3 font-mono font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">
+          <td class="py-2.5 px-3 font-mono font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">
             <div class="flex items-center gap-1">
               <span>${escapeHtml(item.code)}</span>
-              ${!item.isArchived ? `<button type="button" class="no-print btn-quick-exclude opacity-30 hover:opacity-100 text-slate-400 hover:text-rose-500 p-0.5 rounded transition cursor-pointer" data-code="${escapeHtml(item.code)}" title="永久排除藥碼 ${escapeHtml(item.code)}">✕</button>` : ''}
+              ${!item.isArchived ? `<button type="button" class="no-print btn-quick-exclude opacity-35 hover:opacity-100 text-slate-400 hover:text-rose-600 p-0.5 transition cursor-pointer" data-code="${escapeHtml(item.code)}" title="永久排除藥碼 ${escapeHtml(item.code)}">✕</button>` : ''}
             </div>
           </td>
           <td class="py-2.5 px-3">
-            <div class="font-semibold text-slate-800 dark:text-slate-100 leading-snug">${escapeHtml(item.name)}</div>
+            <div class="font-semibold text-slate-900 dark:text-slate-100 leading-snug">${escapeHtml(item.name)}</div>
             ${log.note ? `<div class="text-[11px] text-sky-700 dark:text-sky-400 mt-0.5 flex items-center gap-1"><i data-lucide="sticky-note" class="w-3 h-3 shrink-0"></i><span>${escapeHtml(log.note)}</span></div>` : ''}
           </td>
           <td class="py-2.5 px-3 text-right font-mono font-bold whitespace-nowrap">${stockText}</td>
-          <td class="py-2.5 px-3 text-slate-500 dark:text-slate-400 whitespace-nowrap text-xs">${escapeHtml(item.dept)}</td>
+          <td class="py-2.5 px-3 text-slate-600 dark:text-slate-400 whitespace-nowrap text-xs">${escapeHtml(item.dept)}</td>
           <td class="py-2.5 px-3 font-mono text-xs text-slate-700 dark:text-slate-300 whitespace-nowrap">${escapeHtml(item.lot || '-')}</td>
           <td class="py-2.5 px-3 text-center font-mono font-semibold whitespace-nowrap ${item.tier === 'expired' ? 'text-rose-600 dark:text-rose-400' : ''}">${escapeHtml(item.expStr)}</td>
           <td class="py-2.5 px-3 text-right font-mono whitespace-nowrap ${daysClass}">${item.isArchived ? '-' : item.remainDays.toLocaleString()}</td>
           <td class="py-2.5 px-3 text-center whitespace-nowrap">
             <div>${statusBadge}</div>
-            ${escalateTag}
           </td>
           <td class="no-print py-2.5 px-3 text-center whitespace-nowrap">
             <div class="flex items-center justify-center gap-1.5">
-              <button type="button" class="btn-toggle-label inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition cursor-pointer ${labelBtnClass}" data-key="${escapeHtml(item.key)}" title="點擊切換貼標狀態">
+              <button type="button" class="btn-toggle-label inline-flex items-center gap-1 px-2.5 py-1 border text-[11px] font-bold transition cursor-pointer ${labelBtnClass}" data-key="${escapeHtml(item.key)}" title="點擊切換貼標狀態">
                 <i data-lucide="${log.labeled ? 'check' : 'tag'}" class="w-3 h-3"></i><span>${log.labeled ? '已貼標' : '貼標'}</span>
               </button>
-              <button type="button" class="btn-toggle-remove inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition cursor-pointer ${removeBtnClass}" data-key="${escapeHtml(item.key)}" title="點擊切換下架狀態">
+              <button type="button" class="btn-toggle-remove inline-flex items-center gap-1 px-2.5 py-1 border text-[11px] font-bold transition cursor-pointer ${removeBtnClass}" data-key="${escapeHtml(item.key)}" title="點擊切換下架狀態">
                 <i data-lucide="${log.removed ? 'check' : 'package-check'}" class="w-3 h-3"></i><span>${log.removed ? '已下架' : '下架'}</span>
               </button>
-              <button type="button" class="btn-open-note p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 transition cursor-pointer" data-key="${escapeHtml(item.key)}" title="編輯備註與查看同藥批號">
+              <button type="button" class="btn-open-note p-1.5 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer" data-key="${escapeHtml(item.key)}" title="編輯備註與查看同藥批號">
                 <i data-lucide="message-square-plus" class="w-3.5 h-3.5"></i>
               </button>
             </div>
-            ${subMetaStr ? `<div class="text-[10px] text-slate-400 mt-0.5 font-mono">${escapeHtml(subMetaStr)}</div>` : ''}
+            ${subMetaStr ? `<div class="text-[10px] text-slate-500 mt-0.5 font-mono">${escapeHtml(subMetaStr)}</div>` : ''}
           </td>
           <td class="print-checkbox-col text-center">${log.labeled ? '☑' : '☐'}</td>
           <td class="print-checkbox-col text-center">${log.removed ? '☑' : '☐'}</td>
@@ -2485,43 +2397,40 @@
       `);
 
       mobileHtml.push(`
-        <article class="mobile-drug-card ${cardBg} ${cardAccent} rounded-xl p-2.5 shadow-xs space-y-2" data-key="${escapeHtml(item.key)}">
+        <article class="mobile-drug-card ${cardBg} ${cardAccent} p-2.5 space-y-2" data-key="${escapeHtml(item.key)}">
           <!-- 第一列：勾選 + 藥碼 + 狀態徽章 + 剩餘天數 -->
           <div class="flex items-center justify-between gap-1.5 min-w-0">
             <div class="flex items-center gap-1.5 min-w-0 flex-1">
-              <input type="checkbox" class="row-checkbox w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-sky-600 focus:ring-0 shrink-0 cursor-pointer" data-key="${escapeHtml(item.key)}" ${checked} />
+              <input type="checkbox" class="row-checkbox w-4 h-4 border-slate-400 dark:border-slate-600 text-sky-600 focus:ring-0 shrink-0 cursor-pointer" data-key="${escapeHtml(item.key)}" ${checked} />
               <span class="font-mono font-extrabold text-[13px] text-slate-900 dark:text-white shrink-0">${escapeHtml(item.code)}</span>
               <span class="min-w-0 truncate">${statusBadge}</span>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              ${!item.isArchived ? `<span class="px-1.5 py-0.5 rounded-md border font-mono text-[11px] font-extrabold tabular-nums ${daysPillClass}">${item.remainDays < 0 ? `過期${Math.abs(item.remainDays)}天` : `剩${item.remainDays}天`}</span>` : ''}
-              ${!item.isArchived ? `<button type="button" class="btn-quick-exclude w-6 h-6 inline-flex items-center justify-center rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition cursor-pointer" data-code="${escapeHtml(item.code)}" title="永久排除藥碼 ${escapeHtml(item.code)}">✕</button>` : ''}
+              ${!item.isArchived ? `<span class="px-1.5 py-0.5 border font-mono text-[11px] font-extrabold tabular-nums ${daysPillClass}">${item.remainDays < 0 ? `過期${Math.abs(item.remainDays)}天` : `剩${item.remainDays}天`}</span>` : ''}
+              ${!item.isArchived ? `<button type="button" class="btn-quick-exclude w-6 h-6 inline-flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition cursor-pointer" data-code="${escapeHtml(item.code)}" title="永久排除藥碼 ${escapeHtml(item.code)}">✕</button>` : ''}
             </div>
           </div>
 
           <!-- 第二列：藥品名稱 -->
-          <div class="text-[13px] font-bold text-slate-800 dark:text-slate-100 leading-snug break-words">${escapeHtml(item.name)}</div>
+          <div class="text-[13px] font-bold text-slate-900 dark:text-slate-100 leading-snug break-words">${escapeHtml(item.name)}</div>
 
-          <!-- 升級待下架警告 -->
-          ${item.isEscalatedRemoval ? `<div class="px-2 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200 text-[11px] font-extrabold flex items-center gap-1.5"><i data-lucide="alert-octagon" class="w-3.5 h-3.5 shrink-0"></i><span>已貼標，但已屆下架門檻，請儘速下架！</span></div>` : ''}
-
-          <!-- 第三列：精簡四欄資訊格（完整框線不裁切） -->
-          <div class="grid grid-cols-2 gap-x-2.5 gap-y-1 px-2.5 py-1.5 rounded-lg bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70 text-[11px]">
+          <!-- 第三列：精簡四欄資訊格 -->
+          <div class="grid grid-cols-2 gap-x-2.5 gap-y-1 px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-300 dark:border-slate-700 text-[11px]">
             <div class="flex items-center justify-between gap-1 min-w-0">
-              <span class="text-slate-400 shrink-0">效期</span>
-              <span class="font-mono font-bold truncate ${item.tier === 'expired' ? 'text-rose-600 dark:text-rose-400' : 'text-slate-700 dark:text-slate-200'}">${escapeHtml(item.expStr)}</span>
+              <span class="text-slate-500 shrink-0">效期</span>
+              <span class="font-mono font-bold truncate ${item.tier === 'expired' ? 'text-rose-600 dark:text-rose-400' : 'text-slate-800 dark:text-slate-200'}">${escapeHtml(item.expStr)}</span>
             </div>
             <div class="flex items-center justify-between gap-1 min-w-0">
-              <span class="text-slate-400 shrink-0">庫存</span>
-              <span class="font-mono font-bold text-slate-800 dark:text-slate-100 truncate">${stockText}</span>
+              <span class="text-slate-500 shrink-0">庫存</span>
+              <span class="font-mono font-bold text-slate-900 dark:text-slate-100 truncate">${stockText}</span>
             </div>
             <div class="flex items-center justify-between gap-1 min-w-0">
-              <span class="text-slate-400 shrink-0">批號</span>
-              <span class="font-mono text-slate-600 dark:text-slate-300 truncate">${escapeHtml(item.lot || '-')}</span>
+              <span class="text-slate-500 shrink-0">批號</span>
+              <span class="font-mono text-slate-700 dark:text-slate-300 truncate">${escapeHtml(item.lot || '-')}</span>
             </div>
             <div class="flex items-center justify-between gap-1 min-w-0">
-              <span class="text-slate-400 shrink-0">部門</span>
-              <span class="text-slate-600 dark:text-slate-300 truncate">${escapeHtml(item.dept || '-')}</span>
+              <span class="text-slate-500 shrink-0">部門</span>
+              <span class="text-slate-700 dark:text-slate-300 truncate">${escapeHtml(item.dept || '-')}</span>
             </div>
           </div>
 
@@ -2529,19 +2438,19 @@
           ${(log.note || subMetaStr) ? `
             <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] px-0.5">
               ${log.note ? `<span class="text-sky-700 dark:text-sky-400 font-medium flex items-center gap-1 break-words"><i data-lucide="sticky-note" class="w-3 h-3 shrink-0"></i>${escapeHtml(log.note)}</span>` : '<span></span>'}
-              ${subMetaStr ? `<span class="text-[10px] text-slate-400 font-mono ml-auto">${escapeHtml(subMetaStr)}</span>` : ''}
+              ${subMetaStr ? `<span class="text-[10px] text-slate-500 font-mono ml-auto">${escapeHtml(subMetaStr)}</span>` : ''}
             </div>
           ` : ''}
 
           <!-- 第四列：觸控友善一鍵作業按鈕列 -->
           <div class="grid grid-cols-[1fr_1fr_auto] gap-1.5 pt-0.5">
-            <button type="button" class="btn-toggle-label inline-flex items-center justify-center gap-1 h-8 px-2 rounded-lg border text-xs font-bold active:scale-[0.98] transition cursor-pointer ${labelBtnClass}" data-key="${escapeHtml(item.key)}">
+            <button type="button" class="btn-toggle-label inline-flex items-center justify-center gap-1 h-8 px-2 border text-xs font-bold transition cursor-pointer ${labelBtnClass}" data-key="${escapeHtml(item.key)}">
               <i data-lucide="${log.labeled ? 'check' : 'tag'}" class="w-3.5 h-3.5 shrink-0"></i><span>${log.labeled ? '已貼標' : '貼標'}</span>
             </button>
-            <button type="button" class="btn-toggle-remove inline-flex items-center justify-center gap-1 h-8 px-2 rounded-lg border text-xs font-bold active:scale-[0.98] transition cursor-pointer ${removeBtnClass}" data-key="${escapeHtml(item.key)}">
+            <button type="button" class="btn-toggle-remove inline-flex items-center justify-center gap-1 h-8 px-2 border text-xs font-bold transition cursor-pointer ${removeBtnClass}" data-key="${escapeHtml(item.key)}">
               <i data-lucide="${log.removed ? 'check' : 'package-check'}" class="w-3.5 h-3.5 shrink-0"></i><span>${log.removed ? '已下架' : '下架'}</span>
             </button>
-            <button type="button" class="btn-open-note inline-flex items-center justify-center gap-1 h-8 px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold active:scale-[0.98] transition cursor-pointer" data-key="${escapeHtml(item.key)}" title="編輯備註與查看同藥批號">
+            <button type="button" class="btn-open-note inline-flex items-center justify-center gap-1 h-8 px-2.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition cursor-pointer" data-key="${escapeHtml(item.key)}" title="編輯備註與查看同藥批號">
               <i data-lucide="message-square-plus" class="w-3.5 h-3.5 shrink-0"></i><span>備註</span>
             </button>
           </div>
@@ -2832,6 +2741,41 @@
 
     renderExcludedTags();
     updateImportModalMeta();
+    renderEmailAlertStatus();
+  }
+
+  function renderEmailAlertStatus() {
+    const swEl = document.getElementById('emailStatusSwitch');
+    const trEl = document.getElementById('emailStatusTrigger');
+    const rcEl = document.getElementById('emailStatusRecipients');
+    const lrEl = document.getElementById('emailStatusLastRun');
+    if (!swEl || !trEl || !rcEl || !lrEl) return;
+
+    const st = state.emailAlertStatus;
+    if (!st) {
+      swEl.textContent = '預設關閉（未同步）';
+      swEl.className = 'font-mono font-extrabold text-slate-600 dark:text-slate-300 mt-0.5';
+      trEl.textContent = '-';
+      rcEl.textContent = '-';
+      lrEl.textContent = '最近檢查：尚未取得後端郵件狀態（請點「測試連線」或「從雲端拉取合併」更新）';
+      return;
+    }
+
+    if (st.enabled) {
+      swEl.textContent = '已開啟（後端）';
+      swEl.className = 'font-mono font-extrabold text-emerald-700 dark:text-emerald-400 mt-0.5';
+    } else {
+      swEl.textContent = '已關閉（預設）';
+      swEl.className = 'font-mono font-extrabold text-slate-700 dark:text-slate-300 mt-0.5';
+    }
+
+    const hourStr = String(st.scheduleHour ?? 8).padStart(2, '0') + ':00';
+    trEl.textContent = st.triggerActive ? `已啟用 (${hourStr})` : '未建立排程';
+    rcEl.textContent = `${Number(st.recipientCount || 0)} 筆`;
+    const checkStr = st.lastCheckAt || '尚無紀錄';
+    const sendStr = st.lastSendAt ? ` ｜ 最近寄信：${st.lastSendAt}` : '';
+    const resStr = st.lastResult ? ` ｜ ${st.lastResult}` : '';
+    lrEl.textContent = `最近檢查：${checkStr}${sendStr}${resStr}`;
   }
 
   function renderExcludedTags() {
@@ -2914,9 +2858,9 @@
     const mTxt = document.getElementById('mobileCloudStatusText');
 
     const applyStatus = (dotClass, label) => {
-      if (dot) dot.className = `w-2 h-2 rounded-full shrink-0 ${dotClass}`;
+      if (dot) dot.className = `w-2 h-2 shrink-0 ${dotClass}`;
       if (txt) txt.textContent = label;
-      if (mDot) mDot.className = `absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-slate-900 ${dotClass}`;
+      if (mDot) mDot.className = `absolute -top-1 -right-1 w-2.5 h-2.5 border border-white dark:border-slate-900 ${dotClass}`;
       if (mTxt) mTxt.textContent = label;
     };
 
@@ -3019,6 +2963,9 @@
         state.meta = { ...state.meta, ...res.meta, lastCloudSyncAt: new Date().toISOString() };
         await dbSet('meta', state.meta);
       }
+      if (res.emailAlertStatus) {
+        state.emailAlertStatus = res.emailAlertStatus;
+      }
 
       syncSettingsUI();
       recomputeAndRender();
@@ -3051,7 +2998,11 @@
         payload.masterMap = state.masterMap;
       }
 
-      await callGasApi(payload);
+      const res = await callGasApi(payload);
+      if (res && res.emailAlertStatus) {
+        state.emailAlertStatus = res.emailAlertStatus;
+        renderEmailAlertStatus();
+      }
       state.meta.lastCloudSyncAt = new Date().toISOString();
       await dbSet('meta', state.meta);
 
@@ -3292,7 +3243,7 @@
       error: 'bg-rose-600 text-white',
       info: 'bg-slate-800 dark:bg-slate-700 text-white',
     };
-    toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold flex items-center justify-between gap-3 animate-fade ${colors[type] || colors.info}`;
+    toast.className = `pointer-events-auto px-4 py-2.5 border border-slate-900/20 shadow-[3px_3px_0_rgba(15,23,42,0.18)] text-xs font-bold flex items-center justify-between gap-3 animate-fade ${colors[type] || colors.info}`;
     toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
     if (opts.actionText && typeof opts.onAction === 'function') {
       const btn = document.createElement('button');
@@ -3710,6 +3661,10 @@
       await saveGasFields();
       try {
         const res = await callGasApi({ action: 'ping' });
+        if (res && res.emailAlertStatus) {
+          state.emailAlertStatus = res.emailAlertStatus;
+          renderEmailAlertStatus();
+        }
         setGasLog(`連線成功！試算表：${res.sheetName || 'OK'} (${res.serverTime || ''})`);
         showToast('Google Sheets 連線成功！', 'success');
       } catch (err) {
@@ -3784,7 +3739,7 @@
   }
 
   // ===========================================================================
-  // 16. 初始化啟動（含卡通藥師雲端載入動畫，開啟即自動整理！）
+  // 16. 初始化啟動（簡潔進度條載入，開啟即自動整理）
   // ===========================================================================
   function createCloudLoader() {
     const barEl = document.getElementById('cloudLoadingBar');
@@ -3795,11 +3750,11 @@
     let currentPct = 15;
 
     const stages = [
-      { pct: 24, step: '步驟 1 / 3', text: '正在敲門連線 Google 雲端藥庫…' },
-      { pct: 48, step: '步驟 2 / 3', text: '小藥師拿著放大鏡核對近效期批號…' },
-      { pct: 72, step: '步驟 2 / 3', text: '下載藥品基本檔與過濾排除清單…' },
-      { pct: 88, step: '步驟 3 / 3', text: '同步貼標與下架作業紀錄中…' },
-      { pct: 94, step: '步驟 3 / 3', text: '即將完成整理，再一下下就好…' },
+      { pct: 25, step: '步驟 1 / 3', text: '正在連線 Google 試算表資料庫…' },
+      { pct: 50, step: '步驟 2 / 3', text: '載入最新效期清單與批號資料…' },
+      { pct: 74, step: '步驟 2 / 3', text: '載入藥品基本檔與排除清單…' },
+      { pct: 88, step: '步驟 3 / 3', text: '同步貼標與下架作業紀錄…' },
+      { pct: 95, step: '步驟 3 / 3', text: '正在整理顯示清單…' },
     ];
 
     const setUI = (pct, step, text) => {
@@ -3819,7 +3774,7 @@
           if (idx < stages.length) {
             setUI(stages[idx].pct, stages[idx].step, stages[idx].text);
           } else if (currentPct < 96) {
-            setUI(currentPct + 1, '步驟 3 / 3', '雲端資料量較大，努力整理中…');
+            setUI(currentPct + 1, '步驟 3 / 3', '雲端資料同步中，請稍候…');
           }
         }, 650);
       },
@@ -3827,10 +3782,10 @@
         if (timer) { clearInterval(timer); timer = null; }
         setUI(
           100,
-          '完成 ✓',
-          foundCloudData ? '找到雲端資料！馬上為您呈現近效期清單' : '雲端目前尚無資料，準備開啟匯入畫面'
+          '完成',
+          foundCloudData ? '同步完成，正在顯示近效期清單' : '雲端尚無資料，準備開啟匯入畫面'
         );
-        await new Promise((r) => setTimeout(r, 340));
+        await new Promise((r) => setTimeout(r, 250));
       },
       stopImmediately() {
         if (timer) { clearInterval(timer); timer = null; }
