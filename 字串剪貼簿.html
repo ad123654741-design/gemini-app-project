@@ -172,7 +172,7 @@
 
     <!-- 編輯/新增 字串 -->
     <div id="snippet-modal" onclick="if(event.target === this) uiManager.requestCloseModal()" class="fixed inset-0 bg-slate-900/40 dark:bg-slate-900/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-xl w-full max-w-md overflow-hidden transform scale-95 transition-transform" id="modal-content">
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-xl w-full max-w-lg overflow-hidden transform scale-95 transition-transform" id="modal-content">
             <div class="px-5 py-3 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
                 <h3 class="text-base font-bold text-slate-800 dark:text-white" id="modal-title">新增字串</h3>
                 <button onclick="uiManager.requestCloseModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors p-1 rounded-md hover:bg-slate-200 dark:hover:bg-slate-700">
@@ -200,11 +200,44 @@
                         <input type="text" id="form-title" required placeholder="例如：公司統編" class="w-full px-3 py-1.5 text-sm border border-slate-200 dark:border-slate-600 rounded-md focus:ring-2 focus:ring-indigo-500 outline-none transition-all dark:bg-slate-700 dark:text-white">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1 flex flex-wrap justify-between gap-1">
-                            <span>內容 (Content)</span>
-                            <span class="text-[10px] font-normal text-slate-400">支援變數: {{date}}, {{time}}, {{datetime}}, {{clipboard}}, {{自訂名稱}}</span>
-                        </label>
-                        <textarea id="form-content" required rows="5" placeholder="請輸入要複製的文字內容..." class="w-full px-3 py-1.5 text-sm border border-slate-200 dark:border-slate-600 rounded-md focus:ring-2 focus:ring-indigo-500 outline-none transition-all resize-y dark:bg-slate-700 dark:text-white"></textarea>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <label for="form-content" class="block text-xs font-semibold text-slate-600 dark:text-slate-400">內容 (Content)</label>
+                            <button type="button" onclick="helpManager.open()" class="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 transition-colors" title="查看所有變數用法與範例">
+                                <i class="ph ph-question text-xs"></i>
+                                <span>變數說明</span>
+                            </button>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-600 border-b-0 rounded-t-md px-2.5 py-2 space-y-2">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-[10px] font-semibold text-slate-400 dark:text-slate-500 flex items-center gap-1 mr-0.5 shrink-0">
+                                    <i class="ph ph-brackets-curly text-xs"></i>插入變數
+                                </span>
+                                <button type="button" onmousedown="event.preventDefault()" onclick="uiManager.insertVariable('{{date}}')" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:border-indigo-500 dark:hover:text-indigo-300 transition-colors flex items-center gap-1" title="插入今日日期 {{date}}">
+                                    <i class="ph ph-calendar-blank text-xs text-slate-400"></i>日期
+                                </button>
+                                <button type="button" onmousedown="event.preventDefault()" onclick="uiManager.insertVariable('{{time}}')" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:border-indigo-500 dark:hover:text-indigo-300 transition-colors flex items-center gap-1" title="插入目前時間 {{time}}">
+                                    <i class="ph ph-clock text-xs text-slate-400"></i>時間
+                                </button>
+                                <button type="button" onmousedown="event.preventDefault()" onclick="uiManager.insertVariable('{{datetime}}')" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:border-indigo-500 dark:hover:text-indigo-300 transition-colors flex items-center gap-1" title="插入日期與時間 {{datetime}}">
+                                    <i class="ph ph-calendar-check text-xs text-slate-400"></i>日期時間
+                                </button>
+                                <button type="button" onmousedown="event.preventDefault()" onclick="uiManager.insertVariable('{{clipboard}}')" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:border-indigo-500 dark:hover:text-indigo-300 transition-colors flex items-center gap-1" title="插入剪貼簿文字 {{clipboard}}">
+                                    <i class="ph ph-clipboard-text text-xs text-slate-400"></i>剪貼簿
+                                </button>
+                                <button type="button" id="custom-var-toggle-btn" onmousedown="event.preventDefault()" onclick="uiManager.toggleCustomVarBuilder()" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-50 dark:bg-indigo-900/40 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors flex items-center gap-0.5" title="插入互動式自訂變數">
+                                    <i class="ph ph-plus text-xs"></i>自訂變數
+                                </button>
+                            </div>
+                            <div id="custom-var-builder" class="hidden pt-2 border-t border-slate-200/80 dark:border-slate-700 flex flex-col sm:flex-row gap-1.5">
+                                <input type="text" id="custom-var-name" placeholder="變數名稱，例：藥名" class="flex-1 min-w-0 px-2.5 py-1 text-xs border border-slate-200 dark:border-slate-600 rounded bg-white dark:bg-slate-800 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500">
+                                <input type="text" id="custom-var-default" placeholder="預設值（選填）" class="flex-1 min-w-0 px-2.5 py-1 text-xs border border-slate-200 dark:border-slate-600 rounded bg-white dark:bg-slate-800 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500">
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" onclick="uiManager.insertCustomVariable()" class="flex-1 sm:flex-none px-2.5 py-1 rounded text-xs font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition-colors whitespace-nowrap">插入</button>
+                                    <button type="button" onclick="uiManager.toggleCustomVarBuilder(false)" class="px-2 py-1 rounded text-xs text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700 transition-colors" title="取消">取消</button>
+                                </div>
+                            </div>
+                        </div>
+                        <textarea id="form-content" required rows="5" placeholder="請輸入要複製的文字內容..." class="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-600 rounded-b-md rounded-t-none focus:ring-2 focus:ring-indigo-500 focus:relative focus:z-10 outline-none transition-all resize-y dark:bg-slate-700 dark:text-white"></textarea>
                     </div>
                     <div class="pt-3 flex gap-2">
                         <button type="button" onclick="uiManager.requestCloseModal()" class="flex-1 px-3 py-1.5 text-sm border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 rounded-md hover:bg-slate-50 dark:hover:bg-slate-700 font-medium">取消</button>
@@ -330,7 +363,7 @@
     </div>
 
     <!-- 變數說明 -->
-    <div id="help-modal" onclick="if(event.target === this) helpManager.close()" class="fixed inset-0 bg-slate-900/40 dark:bg-slate-900/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity flex items-center justify-center p-4">
+    <div id="help-modal" onclick="if(event.target === this) helpManager.close()" class="fixed inset-0 bg-slate-900/40 dark:bg-slate-900/60 backdrop-blur-sm z-[55] hidden opacity-0 transition-opacity flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-800 rounded-xl shadow-xl w-full max-w-md overflow-hidden transform scale-95 transition-transform" id="help-content">
             <div class="px-5 py-3 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
                 <h3 class="text-base font-bold text-slate-800 dark:text-white flex items-center gap-2"><i class="ph-fill ph-info"></i> 動態變數說明</h3>
@@ -1592,6 +1625,7 @@
             draftTimer: null,
             modalInitialState: null,
             pendingDraft: null,
+            lastContentSelection: null,
 
             async onAuthenticated() {
                 await dataService.fetchSnippets(() => this.render());
@@ -1626,6 +1660,36 @@
                     if (el) {
                         const evtName = el.tagName === 'SELECT' ? 'change' : 'input';
                         el.addEventListener(evtName, () => this.scheduleDraftSave());
+                    }
+                });
+
+                const formContentEl = document.getElementById('form-content');
+                if (formContentEl) {
+                    const saveSelection = () => {
+                        this.lastContentSelection = {
+                            start: formContentEl.selectionStart,
+                            end: formContentEl.selectionEnd
+                        };
+                    };
+                    ['keyup', 'click', 'select', 'blur'].forEach(evt => {
+                        formContentEl.addEventListener(evt, saveSelection);
+                    });
+                }
+
+                ['custom-var-name', 'custom-var-default'].forEach(fieldId => {
+                    const el = document.getElementById(fieldId);
+                    if (el) {
+                        el.addEventListener('keydown', (e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                this.insertCustomVariable();
+                            } else if (e.key === 'Escape') {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                this.toggleCustomVarBuilder(false);
+                                document.getElementById('form-content')?.focus();
+                            }
+                        });
                     }
                 });
 
@@ -2047,6 +2111,80 @@
                 this.closeModal();
             },
 
+            insertVariable(token) {
+                const textarea = document.getElementById('form-content');
+                if (!textarea) return;
+                const val = textarea.value;
+                const isFocused = document.activeElement === textarea;
+                const start = isFocused
+                    ? textarea.selectionStart
+                    : (this.lastContentSelection ? Math.min(this.lastContentSelection.start, val.length) : val.length);
+                const end = isFocused
+                    ? textarea.selectionEnd
+                    : (this.lastContentSelection ? Math.min(this.lastContentSelection.end, val.length) : val.length);
+
+                textarea.focus();
+                textarea.setSelectionRange(start, end);
+
+                let inserted = false;
+                try {
+                    if (document.execCommand) {
+                        inserted = document.execCommand('insertText', false, token);
+                    }
+                } catch (e) {
+                    inserted = false;
+                }
+                if (!inserted) {
+                    textarea.value = val.slice(0, start) + token + val.slice(end);
+                    const cursor = start + token.length;
+                    textarea.setSelectionRange(cursor, cursor);
+                }
+
+                this.lastContentSelection = {
+                    start: textarea.selectionStart,
+                    end: textarea.selectionEnd
+                };
+                this.scheduleDraftSave();
+            },
+
+            toggleCustomVarBuilder(forceState = null) {
+                const builder = document.getElementById('custom-var-builder');
+                const toggleBtn = document.getElementById('custom-var-toggle-btn');
+                const nameInput = document.getElementById('custom-var-name');
+                const defaultInput = document.getElementById('custom-var-default');
+                if (!builder) return;
+
+                const shouldShow = forceState !== null ? forceState : builder.classList.contains('hidden');
+                if (shouldShow) {
+                    builder.classList.remove('hidden');
+                    if (toggleBtn) toggleBtn.classList.add('ring-2', 'ring-indigo-400/50');
+                    setTimeout(() => nameInput?.focus(), 0);
+                } else {
+                    builder.classList.add('hidden');
+                    if (toggleBtn) toggleBtn.classList.remove('ring-2', 'ring-indigo-400/50');
+                    if (nameInput) nameInput.value = '';
+                    if (defaultInput) defaultInput.value = '';
+                }
+            },
+
+            insertCustomVariable() {
+                const nameInput = document.getElementById('custom-var-name');
+                const defaultInput = document.getElementById('custom-var-default');
+                if (!nameInput) return;
+
+                const cleanName = nameInput.value.replace(/[{}]/g, '').trim();
+                const cleanDefault = defaultInput ? defaultInput.value.replace(/[{}]/g, '').trim() : '';
+                if (!cleanName) {
+                    uiManager.showToast("請輸入變數名稱", true);
+                    nameInput.focus();
+                    return;
+                }
+
+                const token = cleanDefault ? `{{${cleanName}:${cleanDefault}}}` : `{{${cleanName}}}`;
+                this.toggleCustomVarBuilder(false);
+                this.insertVariable(token);
+            },
+
             openModal(id = null) {
                 const modal = document.getElementById('snippet-modal');
                 const content = document.getElementById('modal-content');
@@ -2093,6 +2231,8 @@
                     if(title) title.innerText = "新增字串";
                 }
 
+                this.lastContentSelection = null;
+                this.toggleCustomVarBuilder(false);
                 this.modalInitialState = this.getFormState();
 
                 // 檢查是否有符合目前 id 的未儲存草稿
@@ -2125,6 +2265,8 @@
                 modal.classList.add('opacity-0');
                 content.classList.remove('scale-100');
                 content.classList.add('scale-95');
+                this.lastContentSelection = null;
+                this.toggleCustomVarBuilder(false);
                 this.modalInitialState = null;
                 setTimeout(() => modal.classList.add('hidden'), 200);
             },
@@ -2281,11 +2423,12 @@
 
             if (e.key === 'Escape') {
                 if (document.activeElement?.id === 'edit-category-input') return;
+                if (document.activeElement?.id === 'custom-var-name' || document.activeElement?.id === 'custom-var-default') return;
                 if (isOpen('confirm-modal')) { dialogManager.cancelConfirm(); return; }
                 if (isOpen('var-prompt-modal')) { varPromptManager.close(); return; }
+                if (isOpen('help-modal')) { helpManager.close(); return; }
                 if (isOpen('snippet-modal')) { uiManager.requestCloseModal(); return; }
                 if (isOpen('preview-modal')) { previewManager.close(); return; }
-                if (isOpen('help-modal')) { helpManager.close(); return; }
                 if (isOpen('settings-modal')) { settingsManager.close(); return; }
             }
         });
