@@ -485,7 +485,7 @@
             <i data-lucide="bell-ring" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-600 shrink-0"></i>
           </div>
           <div id="kpiTodo" class="text-lg sm:text-2xl font-extrabold font-mono text-slate-900 dark:text-white mt-0.5 sm:mt-1.5 leading-tight tabular-nums">0</div>
-          <div id="kpiTodoSub" class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">未貼標 / 待下架</div>
+          <div id="kpiTodoSub" class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">≤90天未下架</div>
         </button>
 
         <!-- 已過期（僅計未下架） -->
@@ -852,7 +852,7 @@
               <div class="min-w-0">
                 <label for="setNearDays" class="text-[11px] font-bold text-amber-700 dark:text-amber-400 block mb-1 truncate">近效/貼標</label>
                 <input id="setNearDays" type="number" min="1" max="365" class="clinical-input w-full px-2.5 py-2 border border-amber-400 dark:border-amber-700 bg-white dark:bg-slate-900 text-sm font-mono font-bold text-slate-800 dark:text-slate-100" />
-                <p class="text-[10px] text-slate-500 mt-1 leading-tight">未貼標列入急需待辦</p>
+                <p class="text-[10px] text-slate-500 mt-1 leading-tight">未下架皆列入急需待辦</p>
               </div>
               <div class="min-w-0">
                 <label for="setWatchDays" class="text-[11px] font-bold text-sky-700 dark:text-sky-400 block mb-1 truncate">注意/巡檢</label>
@@ -1139,7 +1139,7 @@
         <div class="p-3.5 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 border-l-4 border-l-emerald-600">
           <h4 class="font-extrabold text-emerald-950 dark:text-emerald-200 mb-1.5">2. 兩階段效期維護作業流程（貼標 → 下架）</h4>
           <ul class="list-disc pl-4 space-y-1">
-            <li><b>階段一（近效期 31~90 天）</b>：系統自動將未貼標品項列入「急需待辦」，巡檢貼妥近效期紅/黃標後，於網頁點選<b>貼標</b>並同步雲端。</li>
+            <li><b>階段一（近效期 31~90 天）</b>：凡效期剩餘 90 天內且尚未下架之品項（不論是否已貼標）皆會顯示於「急需待辦」，巡檢貼妥近效期紅/黃標後，於網頁點選<b>貼標</b>並同步雲端以利追蹤。</li>
             <li><b>階段二（緊急 ≤30 天 / 已過期）</b>：尚未下架的緊急與過期品項會自動歸類至「急需待辦」及對應狀態卡片；完成實體下架處理後，點選<b>下架</b>即完成結案。</li>
           </ul>
         </div>
@@ -1958,9 +1958,10 @@
       // 兩段式防漏核心邏輯：
       // - needsRemoval: 已過期或進入緊急門檻，且尚未下架 (即使已貼標也會升級警示！)
       // - needsLabel: 進入近效期門檻，且尚未貼標也尚未下架
+      // - isTodo (急需待辦): 凡效期剩餘 s.nearDays (預設90天) 內且尚未下架之品項，不論是否已貼標皆顯示
       const needsRemoval = !log.removed && remainDays <= s.urgentDays;
       const needsLabel = !log.removed && !log.labeled && remainDays > s.urgentDays && remainDays <= s.nearDays;
-      const isTodo = needsRemoval || needsLabel;
+      const isTodo = !log.removed && remainDays <= s.nearDays;
       const isEscalatedRemoval = needsRemoval && log.labeled; // 已貼標但屆期尚未下架！
 
       // 優先級分數 (數字越小越優先)
@@ -2165,7 +2166,7 @@
     const st = state.stats;
     const s = state.settings;
     document.getElementById('kpiTodo').textContent = st.todo.toLocaleString();
-    document.getElementById('kpiTodoSub').textContent = st.todo > 0 ? `待下${st.expiredUnremoved + st.urgentUnremoved} · 待貼${st.nearUnlabeled}` : '待辦已完成';
+    document.getElementById('kpiTodoSub').textContent = st.todo > 0 ? `≤${s.nearDays}天未下架 · 未貼${st.nearUnlabeled}` : `≤${s.nearDays}天皆已下架`;
 
     const expiredRemoved = Math.max(0, st.expired - st.expiredUnremoved);
     const kpiExpiredEl = document.getElementById('kpiExpired');
@@ -2234,7 +2235,7 @@
     document.getElementById('tableShowingCount').textContent = rows.length.toLocaleString();
 
     const filterLabels = {
-      todo: '急需處理待辦',
+      todo: `急需待辦 (≤${state.settings.nearDays}天未下架，含已貼標)`,
       expired: '已過期藥品',
       urgent: `緊急 (${state.settings.urgentDays}天內)`,
       near: `近效期 (${state.settings.urgentDays + 1}~${state.settings.nearDays}天)`,
@@ -2263,7 +2264,7 @@
       emptyEl.classList.remove('hidden');
       paginationBar.classList.add('hidden');
       document.getElementById('tableEmptyTitle').textContent =
-        state.activeFilter === 'todo' ? '太棒了！目前沒有急需貼標或下架的待辦藥品' : '目前篩選條件下沒有符合的藥品';
+        state.activeFilter === 'todo' ? `目前沒有 ${state.settings.nearDays} 天內尚未下架的待辦藥品` : '目前篩選條件下沒有符合的藥品';
       document.getElementById('chkSelectAll').checked = false;
       const mobileAll = document.getElementById('chkSelectAllMobile');
       if (mobileAll) mobileAll.checked = false;
