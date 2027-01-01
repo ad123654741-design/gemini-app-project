@@ -2133,7 +2133,7 @@
       const expTime = state.meta.expiryReportDate || (state.meta.expiryUploadedAt ? state.meta.expiryUploadedAt.slice(0, 10) : '');
       const masText = state.meta.masterRowCount > 0 ? `基本檔 ${state.meta.masterRowCount.toLocaleString()} 筆` : '尚未匯入基本檔';
       headerStatus.innerHTML = `
-        <span class="truncate">快照 <b>${escapeHtml(expTime)}</b> (${state.expiryRows.length.toLocaleString()}筆)</span>
+        <span class="truncate">版本 <b>${escapeHtml(expTime)}</b> (${state.expiryRows.length.toLocaleString()}筆)</span>
         <span class="hidden sm:inline text-slate-300 dark:text-slate-600">|</span>
         <span class="hidden sm:inline">${masText}</span>
       `;
