@@ -478,10 +478,10 @@
 
       <!-- KPI 互動統計卡片（瑞士方格無圓角 + 頂部狀態色條，與下方表格風格一致） -->
       <section class="no-print grid grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-2.5">
-        <!-- 待辦焦點 -->
+        <!-- 待辦項目 -->
         <button data-kpi="todo" class="kpi-card kpi-active border-t-sky-600 group text-left p-2 sm:p-3 bg-white dark:bg-slate-900 cursor-pointer min-w-0">
           <div class="flex items-center justify-between gap-1">
-            <span class="text-[11px] sm:text-xs font-bold text-sky-700 dark:text-sky-400 truncate">急需待辦</span>
+            <span class="text-[11px] sm:text-xs font-bold text-sky-700 dark:text-sky-400 truncate">待辦項目</span>
             <i data-lucide="bell-ring" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-600 shrink-0"></i>
           </div>
           <div id="kpiTodo" class="text-lg sm:text-2xl font-extrabold font-mono text-slate-900 dark:text-white mt-0.5 sm:mt-1.5 leading-tight tabular-nums">0</div>
@@ -508,14 +508,14 @@
           <div id="kpiUrgentSub" class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">無緊急品項</div>
         </button>
 
-        <!-- 近效期 (預設31~90天) -->
+        <!-- 近效期 (預設31~90天，僅計未下架) -->
         <button data-kpi="near" class="kpi-card border-t-amber-500 group text-left p-2 sm:p-3 bg-white dark:bg-slate-900 cursor-pointer min-w-0">
           <div class="flex items-center justify-between gap-1">
-            <span id="kpiNearTitle" class="text-[11px] sm:text-xs font-bold text-amber-700 dark:text-amber-400 truncate">近效期 31~90</span>
+            <span id="kpiNearTitle" class="text-[11px] sm:text-xs font-bold text-amber-700 dark:text-amber-400 truncate">近效 31~90<span class="hidden sm:inline">（未下架）</span></span>
             <span class="w-2 h-2 bg-amber-500 shrink-0"></span>
           </div>
-          <div id="kpiNear" class="text-lg sm:text-2xl font-extrabold font-mono text-amber-600 dark:text-amber-400 mt-0.5 sm:mt-1.5 leading-tight tabular-nums">0</div>
-          <div id="kpiNearSub" class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">未貼標 0 筆</div>
+          <div id="kpiNear" class="text-lg sm:text-2xl font-extrabold font-mono text-slate-400 dark:text-slate-500 mt-0.5 sm:mt-1.5 leading-tight tabular-nums">0</div>
+          <div id="kpiNearSub" class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">無近效品項</div>
         </button>
 
         <!-- 已貼標監控中 -->
@@ -566,7 +566,7 @@
           <!-- 快速作業狀態分頁籤（瑞士直角分格） -->
           <div class="w-full lg:w-auto grid grid-cols-5 lg:inline-flex bg-slate-100 dark:bg-slate-800 p-0.5 gap-0.5 border border-slate-300 dark:border-slate-600">
             <button data-tab="todo" class="view-tab px-1 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold text-center truncate transition cursor-pointer">
-              <span class="sm:hidden">待辦</span><span class="hidden sm:inline">待辦焦點</span>
+              <span class="sm:hidden">待辦</span><span class="hidden sm:inline">待辦項目</span>
             </button>
             <button data-tab="near_all" class="view-tab px-1 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold text-center truncate transition cursor-pointer">
               <span class="sm:hidden">180天</span><span class="hidden sm:inline">180天內</span>
@@ -852,7 +852,7 @@
               <div class="min-w-0">
                 <label for="setNearDays" class="text-[11px] font-bold text-amber-700 dark:text-amber-400 block mb-1 truncate">近效/貼標</label>
                 <input id="setNearDays" type="number" min="1" max="365" class="clinical-input w-full px-2.5 py-2 border border-amber-400 dark:border-amber-700 bg-white dark:bg-slate-900 text-sm font-mono font-bold text-slate-800 dark:text-slate-100" />
-                <p class="text-[10px] text-slate-500 mt-1 leading-tight">未下架皆列入急需待辦</p>
+                <p class="text-[10px] text-slate-500 mt-1 leading-tight">未下架皆列入待辦項目</p>
               </div>
               <div class="min-w-0">
                 <label for="setWatchDays" class="text-[11px] font-bold text-sky-700 dark:text-sky-400 block mb-1 truncate">注意/巡檢</label>
@@ -1139,8 +1139,8 @@
         <div class="p-3.5 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 border-l-4 border-l-emerald-600">
           <h4 class="font-extrabold text-emerald-950 dark:text-emerald-200 mb-1.5">2. 兩階段效期維護作業流程（貼標 → 下架）</h4>
           <ul class="list-disc pl-4 space-y-1">
-            <li><b>階段一（近效期 31~90 天）</b>：凡效期剩餘 90 天內且尚未下架之品項（不論是否已貼標）皆會顯示於「急需待辦」，巡檢貼妥近效期紅/黃標後，於網頁點選<b>貼標</b>並同步雲端以利追蹤。</li>
-            <li><b>階段二（緊急 ≤30 天 / 已過期）</b>：尚未下架的緊急與過期品項會自動歸類至「急需待辦」及對應狀態卡片；完成實體下架處理後，點選<b>下架</b>即完成結案。</li>
+            <li><b>階段一（近效期 31~90 天）</b>：凡效期剩餘 90 天內且尚未下架之品項（不論是否已貼標）皆會顯示於「待辦項目」，巡檢貼妥近效期紅/黃標後，於網頁點選<b>貼標</b>並同步雲端以利追蹤。</li>
+            <li><b>階段二（緊急 ≤30 天 / 已過期）</b>：尚未下架的緊急與過期品項會自動歸類至「待辦項目」及對應狀態卡片；完成實體下架處理後，點選<b>下架</b>即完成結案。</li>
           </ul>
         </div>
         <div class="p-3.5 bg-amber-50/70 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 border-l-4 border-l-amber-600">
@@ -1252,6 +1252,7 @@
       urgent: 0,
       urgentUnremoved: 0,
       near: 0,
+      nearUnremoved: 0,
       nearUnlabeled: 0,
       labeledActive: 0,
       removedActive: 0,
@@ -1882,6 +1883,7 @@
       urgent: 0,
       urgentUnremoved: 0,
       near: 0,
+      nearUnremoved: 0,
       nearUnlabeled: 0,
       labeledActive: 0,
       removedActive: 0,
@@ -1958,7 +1960,7 @@
       // 兩段式防漏核心邏輯：
       // - needsRemoval: 已過期或進入緊急門檻，且尚未下架 (即使已貼標也會升級警示！)
       // - needsLabel: 進入近效期門檻，且尚未貼標也尚未下架
-      // - isTodo (急需待辦): 凡效期剩餘 s.nearDays (預設90天) 內且尚未下架之品項，不論是否已貼標皆顯示
+      // - isTodo (待辦項目): 凡效期剩餘 s.nearDays (預設90天) 內且尚未下架之品項，不論是否已貼標皆顯示
       const needsRemoval = !log.removed && remainDays <= s.urgentDays;
       const needsLabel = !log.removed && !log.labeled && remainDays > s.urgentDays && remainDays <= s.nearDays;
       const isTodo = !log.removed && remainDays <= s.nearDays;
@@ -1984,7 +1986,10 @@
         if (!log.removed) stats.urgentUnremoved++;
       } else if (tier === 'near') {
         stats.near++;
-        if (!log.labeled && !log.removed) stats.nearUnlabeled++;
+        if (!log.removed) {
+          stats.nearUnremoved++;
+          if (!log.labeled) stats.nearUnlabeled++;
+        }
       }
       if (log.labeled && !log.removed) stats.labeledActive++;
       if (log.removed) stats.removedActive++;
@@ -2193,9 +2198,18 @@
         ? (urgentRemoved > 0 ? `待下架 · 已下 ${urgentRemoved} 筆` : '待儘速下架')
         : (urgentRemoved > 0 ? `皆已下架 (${urgentRemoved}筆)` : '無緊急品項');
 
-    document.getElementById('kpiNearTitle').textContent = `近效 ${s.urgentDays + 1}~${s.nearDays}`;
-    document.getElementById('kpiNear').textContent = st.near.toLocaleString();
-    document.getElementById('kpiNearSub').textContent = `未貼標 ${st.nearUnlabeled} 筆`;
+    const nearRemoved = Math.max(0, st.near - st.nearUnremoved);
+    document.getElementById('kpiNearTitle').innerHTML = `近效 ${s.urgentDays + 1}~${s.nearDays}<span class="hidden sm:inline">（未下架）</span>`;
+    const kpiNearEl = document.getElementById('kpiNear');
+    kpiNearEl.textContent = st.nearUnremoved.toLocaleString();
+    kpiNearEl.classList.toggle('text-amber-600', st.nearUnremoved > 0);
+    kpiNearEl.classList.toggle('dark:text-amber-400', st.nearUnremoved > 0);
+    kpiNearEl.classList.toggle('text-slate-400', st.nearUnremoved === 0);
+    kpiNearEl.classList.toggle('dark:text-slate-500', st.nearUnremoved === 0);
+    document.getElementById('kpiNearSub').textContent =
+      st.nearUnremoved > 0
+        ? (nearRemoved > 0 ? `未貼 ${st.nearUnlabeled} · 已下 ${nearRemoved} 筆` : `未貼標 ${st.nearUnlabeled} 筆`)
+        : (nearRemoved > 0 ? `皆已下架 (${nearRemoved}筆)` : '無近效品項');
 
     document.getElementById('kpiLabeled').textContent = st.labeledActive.toLocaleString();
     document.getElementById('kpiTotal').textContent = st.total.toLocaleString();
@@ -2235,7 +2249,7 @@
     document.getElementById('tableShowingCount').textContent = rows.length.toLocaleString();
 
     const filterLabels = {
-      todo: `急需待辦 (≤${state.settings.nearDays}天未下架，含已貼標)`,
+      todo: `待辦項目 (≤${state.settings.nearDays}天未下架，含已貼標)`,
       expired: '已過期藥品',
       urgent: `緊急 (${state.settings.urgentDays}天內)`,
       near: `近效期 (${state.settings.urgentDays + 1}~${state.settings.nearDays}天)`,
